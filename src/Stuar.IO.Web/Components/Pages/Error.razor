@@ -1,0 +1,32 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error · Stuar.io</PageTitle>
+
+<PageBanner Title="Se ha producido un error" Eyebrow="Error" />
+
+<section class="section">
+    <div class="container narrow">
+        <p>Ha ocurrido un error al procesar tu solicitud. Inténtalo de nuevo en unos minutos.</p>
+        @if (ShowRequestId)
+        {
+            <p class="muted"><strong>Identificador de la solicitud:</strong> <code>@RequestId</code></p>
+        }
+        <ArrowButton Href="">Volver al inicio</ArrowButton>
+    </div>
+</section>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [PersistentState]
+    public string? RequestId { get; set; }
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized()
+    {
+        RequestId ??= Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
+}

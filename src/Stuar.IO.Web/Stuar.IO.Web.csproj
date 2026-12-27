@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stuar.IO.Client\Stuar.IO.Client.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>4f5036aa-4020-4e4b-a463-a0fa5eb269c2</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

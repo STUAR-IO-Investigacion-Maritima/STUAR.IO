@@ -1,0 +1,154 @@
+@using Microsoft.Extensions.Options
+@using Stuar.IO.Contracts.Coast
+@using Stuar.IO.Web.Maps
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IOptions<GoogleMapsOptions> Maps
+@inject ILogger<CoastMap> Logger
+@* Componente central de la web: mapa de Google Maps con los elementos singulares de la costa. *@
+
+<section class="coast-map @Class" aria-label="Mapa de la costa gallega">
+    @if (!Maps.Value.IsConfigured)
+    {
+        <div class="coast-map__placeholder">
+            <p>El mapa no está disponible: falta configurar la clave de Google Maps.</p>
+        </div>
+    }
+    else
+    {
+        <div class="coast-map__canvas" @ref="host"></div>
+        @if (status is not null)
+        {
+            <p class="coast-map__status" role="status">@status</p>
+        }
+    }
+    <p class="coast-map__credit">
+        Bateas y polígonos: <a href="@PescaDeGaliciaAttribution.ViewerUrl" target="_blank" rel="noopener">@PescaDeGaliciaAttribution.Name</a>
+        – @PescaDeGaliciaAttribution.Organisation.
+        @if (ShowHarvestStatus)
+        {
+            <br />
+            <span>
+                Estado de los polígonos: <a href="@IntecmarAttribution.Url" target="_blank" rel="noopener">@IntecmarAttribution.Name</a>
+                – @IntecmarAttribution.FullName. @IntecmarAttribution.Disclaimer
+            </span>
+        }
+        @if (ShowWeatherStations)
+        {
+            <br />
+            <span>
+                Estaciones meteorológicas: <a href="@Stuar.IO.Contracts.Observation.MeteoGaliciaAttribution.Url" target="_blank" rel="noopener">@Stuar.IO.Contracts.Observation.MeteoGaliciaAttribution.Name</a>
+                – @Stuar.IO.Contracts.Observation.MeteoGaliciaAttribution.Organisation.
+            </span>
+        }
+        @if (ShowForecast)
+        {
+            <br />
+            <span>
+                Predicción: <a href="@Stuar.IO.Contracts.Forecast.MeteoSixAttribution.Url" target="_blank" rel="noopener">@Stuar.IO.Contracts.Forecast.MeteoSixAttribution.Name</a>,
+                de @Stuar.IO.Contracts.Observation.MeteoGaliciaAttribution.Name – @Stuar.IO.Contracts.Observation.MeteoGaliciaAttribution.Organisation.
+                @Stuar.IO.Contracts.Forecast.MeteoSixAttribution.Disclaimer
+            </span>
+        }
+        @if (ShowPlatforms)
+        {
+            <br />
+            <span>
+                Plataformas: datos cedidos gratuitamente por el
+                <a href="@Stuar.IO.Contracts.Observation.ObservatorioCosteiroAttribution.ObservatorioUrl" target="_blank" rel="noopener">@Stuar.IO.Contracts.Observation.ObservatorioCosteiroAttribution.ObservatorioName</a>.
+                @Stuar.IO.Contracts.Observation.ObservatorioCosteiroAttribution.SourcesStatement
+            </span>
+        }
+    </p>
+</section>
+
+@code {
+    /// <summary>Dirección (relativa a la web) de la que el mapa obtiene los elementos.</summary>
+    public const string FeaturesUrl = "mapa/elementos.json"; // CoastMapEndpoints.FeaturesPath, relativa a la base
+
+    /// <summary>Dirección de la predicción de MeteoSIX de un punto (ForecastMapEndpoints.ForecastPath).</summary>
+    public const string ForecastUrl = "mapa/prediccion.json";
+
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Colorea los polígonos de bateas según su estado (abierto o cerrado) publicado por el INTECMAR.</summary>
+    [Parameter] public bool ShowHarvestStatus { get; set; }
+
+    /// <summary>Muestra las estaciones meteorológicas de MeteoGalicia de la costa con sus últimas medidas.</summary>
+    [Parameter] public bool ShowWeatherStations { get; set; }
+
+    /// <summary>Muestra las plataformas (boyas y estaciones) del Observatorio Costeiro con sus últimas medidas.</summary>
+    [Parameter] public bool ShowPlatforms { get; set; }
+
+    /// <summary>
+    /// Al pinchar una batea o un polígono, muestra la predicción de MeteoSIX en ese punto, con un selector del plazo
+    /// (ahora, 12 h, 24 h, 48 h, 72 h).
+    /// </summary>
+    [Parameter] public bool ShowForecast { get; set; }
+
+    private string FeaturesQuery =>
+        string.Join("&", new[]
+        {
+            ShowHarvestStatus ? "estado=true" : null,
+            ShowWeatherStations ? "estaciones=true" : null,
+            ShowPlatforms ? "plataformas=true" : null,
+            ShowForecast ? "prediccion=true" : null,
+        }.OfType<string>()) is { Length: > 0 } query ? $"{FeaturesUrl}?{query}" : FeaturesUrl;
+
+    private ElementReference host;
+    private IJSObjectReference? module;
+    private IJSObjectReference? map;
+    private string? status = "Cargando mapa…";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !Maps.Value.IsConfigured)
+        {
+            return;
+        }
+
+        try
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/coast-map.js");
+            map = await module.InvokeAsync<IJSObjectReference>("create", host, new
+            {
+                apiKey = Maps.Value.ApiKey,
+                featuresUrl = FeaturesQuery,
+                forecastUrl = ShowForecast ? ForecastUrl : null,
+            });
+            status = null;
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "No se ha podido inicializar el mapa de la costa.");
+            status = "No se ha podido cargar el mapa. Inténtalo de nuevo más tarde.";
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (map is not null)
+            {
+                await map.InvokeVoidAsync("dispose");
+                await map.DisposeAsync();
+            }
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // El circuito ya se ha cerrado: no queda nada que liberar en el navegador.
+        }
+    }
+}

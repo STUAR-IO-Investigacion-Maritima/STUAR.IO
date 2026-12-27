@@ -1,0 +1,98 @@
+@page "/"
+
+<PageTitle>Stuar.io · Rías gallegas</PageTitle>
+
+<section class="hero">
+    <div class="hero__waves" aria-hidden="true">
+        <span></span><span></span><span></span>
+    </div>
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="container hero__content">
+        <h1>STUAR.IO</h1>
+        <p class="hero__subtitle">EL ESTADO DE LAS RÍAS GALLEGAS</p>
+        <p>
+            Consulta las variables meteorológicas y oceanográficas de las rías de Galicia:
+            lo que está pasando ahora mismo y lo que va a pasar en los próximos días.
+        </p>
+        <div class="hero__actions">
+            <a class="hero__button" href="observacion">Observación</a>
+            <a class="hero__button" href="prediccion">Predicción</a>
+        </div>
+    </div>
+    <a class="hero__anchor" href="#que-es">
+        DESCUBRIR MÁS
+        <Icon Name="arrow-down" />
+    </a>
+</section>
+
+<a id="que-es" tabindex="-1"></a>
+<section class="section-body">
+    <div class="container section-body__grid">
+        <div class="section-body__visual">
+            <div class="section-body__image" role="img" aria-label="Ilustración de una ría"></div>
+        </div>
+        <div class="section-body__text">
+            <h2>Qué es</h2>
+            <p>
+                Las rías son el corazón de la costa gallega: en ellas se concentran la pesca, el marisqueo,
+                la acuicultura, el turismo y la navegación. Conocer su estado es clave para trabajar y disfrutar del mar
+                con seguridad.
+            </p>
+            <p>Stuar.io reúne en un solo lugar la información climatológica y meteorológica de las rías para:</p>
+            <ul>
+                <li>Consultar las condiciones observadas en tiempo real</li>
+                <li>Anticipar el estado del mar y de la atmósfera</li>
+                <li>Comparar la evolución de cada ría a lo largo del tiempo</li>
+            </ul>
+            <div class="text-right">
+                <ArrowButton Href="observacion">Empezar a explorar</ArrowButton>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stat-cards">
+    <div class="container stat-cards__grid">
+        <article class="stat-card">
+            <h3>Rías</h3>
+            <p>Desde las Rías Baixas hasta las Rías Altas, pasando por la Costa da Morte y el Golfo Ártabro</p>
+            <div class="stat-card__figure">
+                <p class="stat-card__number"><strong>15</strong></p>
+                <p class="stat-card__label">RÍAS</p>
+            </div>
+        </article>
+        <article class="stat-card">
+            <h3>Observación</h3>
+            <p>Temperatura, viento, oleaje, salinidad y más, medidos en las estaciones de la costa</p>
+            <div class="stat-card__figure">
+                <Icon Name="thermometer" Class="stat-card__icon" />
+                <p class="stat-card__label">TIEMPO REAL</p>
+            </div>
+        </article>
+        <article class="stat-card">
+            <h3>Predicción</h3>
+            <p>Modelos atmosféricos, hidrodinámicos y de oleaje para los próximos días</p>
+            <div class="stat-card__figure">
+                <Icon Name="chart" Class="stat-card__icon" />
+                <p class="stat-card__label">PRÓXIMOS DÍAS</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="tiles">
+    <div class="container tiles__grid">
+        <a class="tile tile--observacion" href="observacion">
+            <Icon Name="wind" Class="tile__icon" />
+            <span class="tile__title">Observación</span>
+        </a>
+        <a class="tile tile--prediccion" href="prediccion">
+            <Icon Name="wave" Class="tile__icon" />
+            <span class="tile__title">Predicción</span>
+        </a>
+        <a class="tile tile--rias" href="observacion#rias">
+            <Icon Name="map" Class="tile__icon" />
+            <span class="tile__title">Rías</span>
+        </a>
+    </div>
+</section>

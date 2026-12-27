@@ -1,0 +1,22 @@
+{
+  "listUltimos10min": [
+    {
+      "estacion": "Camariñas", "idEstacion": 10800, "instanteLecturaUTC": "2026-12-23T18:40:00",
+      "listaMedidas": [
+        { "codigoParametro": "VV_AVG_10m", "lnCodigoValidacion": 1, "nomeParametro": "Velocidade do vento a 10m", "unidade": "m/s", "valor": 7.3 },
+        { "codigoParametro": "TA_AVG_1.5m", "lnCodigoValidacion": 5, "nomeParametro": "Temperatura  a 1.5m", "unidade": "ºC", "valor": 12.4 },
+        { "codigoParametro": "HR_AVG_1.5m", "lnCodigoValidacion": 9, "nomeParametro": "Humidade relativa media a 1.5m", "unidade": "%", "valor": -9999.0 },
+        { "codigoParametro": "PP_SUM_1.5m", "lnCodigoValidacion": 2, "nomeParametro": "Chuvia", "unidade": "L/m2", "valor": 0.4 },
+        { "codigoParametro": "DV_AVG_10m", "lnCodigoValidacion": 1, "nomeParametro": "Dirección do vento a 10m", "unidade": "º", "valor": 310.0 },
+        { "codigoParametro": "BCN_AVG_1.5m", "lnCodigoValidacion": 1, "nomeParametro": "Brillo do Ceo Nocturno", "unidade": "mag/arsec2", "valor": 19.2 }
+      ]
+    },
+    {
+      "estacion": "Cangas-Porto", "idEstacion": 10906, "instanteLecturaUTC": "2026-12-23T18:40:00",
+      "listaMedidas": [
+        { "codigoParametro": "TSA_AVG_-1m", "lnCodigoValidacion": 1, "nomeParametro": "Temperatura superficial da auga", "unidade": "ºC", "valor": 14.1 },
+        { "codigoParametro": "PP_SUM_1.5m", "lnCodigoValidacion": 1, "nomeParametro": "Chuvia", "unidade": "L/m2", "valor": 0.2 }
+      ]
+    }
+  ]
+}

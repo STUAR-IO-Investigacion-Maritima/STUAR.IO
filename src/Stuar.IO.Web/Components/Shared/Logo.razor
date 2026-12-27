@@ -1,0 +1,14 @@
+@* Marca de Stuar.io: ola estilizada + logotipo. *@
+<span class="logo @Class" aria-label="Stuar.io">
+    <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="currentColor" opacity=".18" />
+        <path d="M6 28c4 0 4-4 8-4s4 4 8 4 4-4 8-4 4 4 8 4 4-4 4-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path d="M6 35c4 0 4-4 8-4s4 4 8 4 4-4 8-4 4 4 8 4 4-4 4-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".6" />
+        <circle cx="31" cy="15" r="5" fill="currentColor" />
+    </svg>
+    <span class="logo-text">Stuar<span class="logo-dot">.io</span></span>
+</span>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+}

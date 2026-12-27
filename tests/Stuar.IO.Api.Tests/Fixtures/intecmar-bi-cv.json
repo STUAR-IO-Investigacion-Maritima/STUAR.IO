@@ -1,0 +1,5 @@
+{"dataActualizacion":"2026-12-24T08:49:00+01:00","estadoZonas":[
+{"tipo":"BI_CV","codigo":"CAN-I","nome":"Cangas A","estado":"Aberta","toxicidade":[],"estadoDetalle":"B1","dataSituacionAdministrativa":"2026-11-24T00:00:00","excepcions":[],"relacionsZonasMicrobioloxia":[]},
+{"tipo":"BI_CV","codigo":"ARO-VI.3","nome":"Cambados B","estado":"Pechada","toxicidade":["Lipofílicas","PSP"],"estadoDetalle":"C3","dataSituacionAdministrativa":"2026-10-02T00:00:00","excepcions":[{"especieFao":"OYF","especieNomeCientifico":"Ostrea edulis","especieNomeVulgar":"Ostra","estado":"Aberta"}],"relacionsZonasMicrobioloxia":[]},
+{"tipo":"BI_CV","codigo":"XXX-I","nome":"Zona Nova","estado":"Aberta","toxicidade":[],"estadoDetalle":"B1","dataSituacionAdministrativa":null,"excepcions":[],"relacionsZonasMicrobioloxia":[]}
+]}

@@ -1,0 +1,9 @@
+{
+  "idTipo": null,
+  "listaEstacionsMeteo": [
+    { "altitude": 5.0, "concello": "CAMARIÑAS", "estacion": "Camariñas", "idEstacion": 10800, "lat": 43.1268, "lon": -9.1775, "provincia": "A Coruña" },
+    { "altitude": 3.0, "concello": "CANGAS", "estacion": "Cangas-Porto", "idEstacion": 10906, "lat": 42.2647, "lon": -8.7841, "provincia": "Pontevedra" },
+    { "altitude": 545.0, "concello": "VIVEIRO", "estacion": "Penedo do Galo", "idEstacion": 10104, "lat": 43.6712, "lon": -7.5582, "provincia": "Lugo" },
+    { "altitude": 260.0, "concello": "SANTIAGO DE COMPOSTELA", "estacion": "Santiago-EOAS", "idEstacion": 10124, "lat": 42.8758, "lon": -8.5596, "provincia": "A Coruña" }
+  ]
+}

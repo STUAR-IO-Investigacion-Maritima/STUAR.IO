@@ -1,0 +1,21 @@
+@using Microsoft.Extensions.Options
+@using Stuar.IO.Web.Legal
+@inject IOptions<LegalOptions> Legal
+
+<dl class="legal-data">
+    <dt>Titular</dt>
+    <dd>@Legal.Value.OwnerName</dd>
+    <dt>NIF/CIF</dt>
+    <dd>@Legal.Value.TaxId</dd>
+    <dt>Domicilio</dt>
+    <dd>@Legal.Value.Address</dd>
+    <dt>Correo electrónico</dt>
+    <dd><a href="mailto:@Legal.Value.ContactEmail">@Legal.Value.ContactEmail</a></dd>
+    @if (!string.IsNullOrWhiteSpace(Legal.Value.RegistryData))
+    {
+        <dt>Datos registrales</dt>
+        <dd>@Legal.Value.RegistryData</dd>
+    }
+    <dt>Sitio web</dt>
+    <dd>Stuar.io</dd>
+</dl>

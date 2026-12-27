@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[["513850.521679","4682744.726214"],["514374.515344","4681444.600353"],["514502.421574","4680802.475929"],["514185.140483","4680800.122847"],["513530.059581","4682444.320677"],["513850.521679","4682744.726214"]]]},"properties":{"poligono":"Cangas A"}},
+{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[["508700.0","4713500.0"],["509100.0","4713500.0"],["509100.0","4713200.0"],["508700.0","4713500.0"]]]},"properties":{"poligono":"Cambados B"}},
+{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[["509300.0","4713900.0"],["509600.0","4713900.0"],["509600.0","4713600.0"],["509300.0","4713900.0"]]]},"properties":{"poligono":"Cambados B"}},
+{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[["515000.0","4683000.0"],["515400.0","4683000.0"],["515400.0","4682600.0"],["515000.0","4683000.0"]]]},"properties":{"poligono":"Cangas B"}}
+]}

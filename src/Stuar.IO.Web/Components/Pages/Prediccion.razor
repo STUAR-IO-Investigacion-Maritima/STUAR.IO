@@ -1,0 +1,53 @@
+@page "/prediccion"
+
+<PageTitle>Predicción · Stuar.io</PageTitle>
+
+<PageBanner Title="Predicción" Eyebrow="Rías gallegas">
+    El estado previsto del mar y de la atmósfera en las rías para los próximos días.
+</PageBanner>
+
+<CoastMap ShowForecast="true" />
+
+<section class="section">
+    <div class="container narrow">
+        <p>
+            Pincha una batea o un polígono de bateas para ver la predicción de MeteoSIX en ese punto de la ría:
+            estado del cielo, temperatura, viento y lluvia; altura, dirección y periodo del oleaje; y temperatura y
+            salinidad del agua. Elige en el mapa el plazo de la predicción: ahora, dentro de 12, 24, 48 o 72 horas.
+        </p>
+        <p class="muted">
+            Es la predicción numérica que MeteoGalicia calcula a diario con sus modelos, sin revisión de un predictor.
+            Cada modelo llega hasta un plazo distinto: el de las rías (temperatura y salinidad del agua) suele cubrir
+            unas 48 horas, y la atmósfera y el oleaje, unos 3 o 4 días.
+        </p>
+    </div>
+</section>
+
+<section class="stat-cards stat-cards--flat">
+    <div class="container stat-cards__grid">
+        <article class="stat-card">
+            <h3>Atmósfera</h3>
+            <p>Temperatura, viento, presión y precipitación</p>
+            <div class="stat-card__figure">
+                <Icon Name="wind" Class="stat-card__icon" />
+                <p class="stat-card__label">METEOROLOGÍA</p>
+            </div>
+        </article>
+        <article class="stat-card">
+            <h3>Hidrodinámica</h3>
+            <p>Nivel del mar, corrientes, salinidad y temperatura del agua</p>
+            <div class="stat-card__figure">
+                <Icon Name="droplet" Class="stat-card__icon" />
+                <p class="stat-card__label">OCEANOGRAFÍA</p>
+            </div>
+        </article>
+        <article class="stat-card">
+            <h3>Oleaje</h3>
+            <p>Altura significativa, periodo y dirección de las olas</p>
+            <div class="stat-card__figure">
+                <Icon Name="wave" Class="stat-card__icon" />
+                <p class="stat-card__label">ESTADO DEL MAR</p>
+            </div>
+        </article>
+    </div>
+</section>

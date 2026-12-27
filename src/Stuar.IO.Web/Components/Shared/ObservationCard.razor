@@ -1,0 +1,65 @@
+@using Stuar.IO.Contracts.Observation
+
+<article id="@Id" class="platform-card @(IsStale ? "platform-card--stale" : null) @Class">
+    <header class="platform-card__header">
+        <div>
+            <h3>@Title</h3>
+            @if (!string.IsNullOrEmpty(Subtitle))
+            {
+                <p class="platform-card__place">@Subtitle</p>
+            }
+        </div>
+        @if (LastObservationUtc is { } last)
+        {
+            <p class="platform-card__time @(IsStale ? "is-stale" : null)" title="Hora peninsular">
+                @(IsStale ? "Último dato" : "Actualizado")<br /><strong>@LocalTime.Format(last)</strong>
+            </p>
+        }
+    </header>
+
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <p class="platform-card__note">@Note</p>
+    }
+
+    @if (Measurements.Count == 0)
+    {
+        <p class="platform-card__empty">Sin medidas válidas disponibles en este momento.</p>
+    }
+    else
+    {
+        @foreach (var group in Measurements.GroupBy(m => m.Category))
+        {
+            <h4 class="platform-card__group">@MeasurementText.CategoryName(group.Key)</h4>
+            <dl class="measure-list">
+                @foreach (var m in group)
+                {
+                    <div class="measure">
+                        <dt>@m.Title</dt>
+                        <dd>@MeasurementText.Value(m)</dd>
+                    </div>
+                }
+            </dl>
+        }
+    }
+
+    @if (!string.IsNullOrEmpty(Citation))
+    {
+        <p class="platform-card__citation">@Citation</p>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public DateTimeOffset? LastObservationUtc { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<MeasurementDto> Measurements { get; set; } = [];
+    /// <summary>Atribución de la fuente que se muestra al pie de la tarjeta.</summary>
+    [Parameter] public string? Citation { get; set; }
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Identificador HTML de la tarjeta, para enlazarla (p. ej. desde el mapa).</summary>
+    [Parameter] public string? Id { get; set; }
+
+    private bool IsStale => MeasurementText.IsStale(LastObservationUtc);
+}

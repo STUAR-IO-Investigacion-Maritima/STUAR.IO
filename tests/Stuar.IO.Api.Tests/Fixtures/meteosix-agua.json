@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-8.83, 42.29] },
+      "properties": {
+        "days": [
+          {
+            "timePeriod": { "begin": { "timeInstant": "2026-12-27T00:00:00+01" }, "end": { "timeInstant": "2026-12-27T23:59:59+01" } },
+            "variables": [
+              {
+                "name": "sea_water_temperature", "model": "MOHID", "grid": "Vigo", "units": "degc",
+                "values": [
+                  { "timeInstant": "2026-12-27T12:00:00+01", "value": 13.6 },
+                  { "timeInstant": "2026-12-27T13:00:00+01", "value": 13.7 }
+                ]
+              },
+              {
+                "name": "sea_water_salinity", "model": "MOHID", "grid": "Vigo", "units": "psu",
+                "values": [ { "timeInstant": "2026-12-27T12:00:00+01", "value": "35.21" } ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

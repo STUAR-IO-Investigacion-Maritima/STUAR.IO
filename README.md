@@ -1,0 +1,227 @@
+# Stuar.io
+
+Consulta de variables climatológicas y meteorológicas de las rías gallegas, con una sección de **Observación** y otra de **Predicción**.
+
+## Estructura
+
+```
+Stuar.IO.slnx
+├── src/
+│   ├── Stuar.IO.Contracts   DTOs, rutas y opciones JSON compartidas (API, web y futura app MAUI)
+│   ├── Stuar.IO.Client      Cliente HTTP tipado de la API (IStuarApiClient), reutilizable desde MAUI
+│   ├── Stuar.IO.Api         API REST ASP.NET Core (Minimal APIs + OpenAPI)
+│   └── Stuar.IO.Web         Web Blazor (render en servidor, interactividad Server)
+└── tests/
+    └── Stuar.IO.Api.Tests   Tests de integración de la API (xUnit + WebApplicationFactory)
+```
+
+Dependencias: `Web → Client → Contracts` y `Api → Contracts`. La web nunca referencia la API directamente: la consume por HTTP, igual que lo hará la app móvil.
+
+## Requisitos
+
+- SDK de .NET 11 (fijado en `global.json`, `11.0.101` o superior de la misma banda).
+
+## Ejecución en local
+
+En dos terminales:
+
+```bash
+dotnet run --project src/Stuar.IO.Api --launch-profile http   # http://localhost:5106
+dotnet run --project src/Stuar.IO.Web --launch-profile http   # http://localhost:5162
+```
+
+La web localiza la API con la clave `StuarApi:BaseUrl` (ver `src/Stuar.IO.Web/appsettings*.json`).
+
+En desarrollo la API expone el documento OpenAPI en `/openapi/v1.json` y un health check en `/health`.
+
+## Endpoints actuales
+
+| Método | Ruta                  | Descripción                  |
+|--------|-----------------------|------------------------------|
+| GET    | `/api/v1/rias`        | Listado de rías gallegas     |
+| GET    | `/api/v1/rias/{id}`   | Detalle de una ría           |
+| GET    | `/api/v1/observacion/plataformas` | Últimas medidas de las plataformas del Observatorio Costeiro |
+| GET    | `/api/v1/observacion/estaciones`  | Últimas medidas de las estaciones de MeteoGalicia junto a las rías |
+| GET    | `/api/v1/costa/bateas`            | Bateas de cultivo de mejillón y polígonos de bateas (Pesca de Galicia) |
+| GET    | `/api/v1/observacion/poligonos-bateas` | Estado (abierto/cerrado por biotoxinas) de cada polígono de bateas (INTECMAR) |
+| GET    | `/api/v1/prediccion/punto?lat=&lon=` | Predicción horaria de MeteoSIX en un punto: atmósfera, oleaje y agua |
+| GET    | `/health`             | Estado del servicio          |
+
+## Fuente de datos: Observatorio Costeiro da Xunta de Galicia
+
+Las plataformas océano-meteorológicas (boyas y estaciones) se obtienen de la API pública de la Xunta
+(`https://apis-ext.xunta.gal/mgplatpubapi/v1/api/`), que exige una clave en la cabecera `apikey`.
+La clave **no se guarda en el repositorio**; configúrala así:
+
+```bash
+dotnet user-secrets init --project src/Stuar.IO.Api
+dotnet user-secrets set "ObservatorioCosteiro:ApiKey" "<tu clave>" --project src/Stuar.IO.Api
+```
+
+En producción, usa la variable de entorno `ObservatorioCosteiro__ApiKey`. Sin clave, la API arranca
+igualmente y ese endpoint responde `503`. La respuesta se guarda en caché 5 minutos (`ObservatorioCosteiro:CacheDuration`).
+
+Solo se muestran las últimas medidas **válidas** (código de validación 1) de intervalo **10 minutal**,
+con el mismo criterio que la web del Observatorio. No se muestran las componentes U/V/W por celda de los perfiles de corriente.
+
+**Atribución obligatoria.** El aviso legal permite usar libremente la información siempre que se
+mencione expresamente a **INTECMAR, DXCASCC-MeteoGalicia y CETMAR** como fuentes. Además, cada plataforma
+muestra la fórmula de su documento «Cómo citar». Los textos están centralizados en
+`Stuar.IO.Contracts/Observation/ObservatorioCosteiroAttribution.cs` para que la app MAUI los reutilice.
+
+## Tests
+
+```bash
+dotnet test
+```
+
+## Diseño
+
+Inspirado en la estructura de [observatoriocosteiro.gal](https://observatoriocosteiro.gal/) (cabecera fija, hero a pantalla completa, sección «Qué es», tarjetas de cifras y mosaico de accesos) con una paleta verde. Los colores están definidos como variables CSS al principio de `src/Stuar.IO.Web/wwwroot/app.css`.
+
+## Fuente de datos: MeteoGalicia
+
+Las estaciones meteorológicas de la costa se obtienen de los servicios JSON públicos de MeteoGalicia
+(`https://servizos.meteogalicia.gal/mgrss/observacion/`), que **no requieren clave**:
+
+- `listaEstacionsMeteo.action`: catálogo de estaciones (caché de 12 h).
+- `ultimos10minEstacionsMeteo.action?idEst=…`: últimas medidas 10-minutales (caché de 5 min).
+
+**Estaciones de costa.** Cada estación se asigna a la ría más cercana, tomando su centro aproximado.
+Se conservan las que están a `MaxDistanceToRiaKm` (12 km) o menos y a `MaxAltitudeMeters` (100 m) o menos.
+Los dos umbrales se configuran en la sección `MeteoGalicia` de `appsettings.json`.
+
+**Calidad.** Solo se muestran datos con código de validación 1 (válido original) o 5 (válido interpolado).
+Los nombres de los parámetros se traducen al castellano en `MeteoGaliciaParameters.cs`; los que no aparecen en esa tabla no se muestran.
+
+**Atribución.** Las condiciones de reutilización de la Xunta de Galicia permiten el uso comercial y no comercial
+con la obligación de citar la fuente y sin desnaturalizar el contenido. Cada tarjeta indica «Fuente: MeteoGalicia»
+y la sección incluye la mención completa (`MeteoGaliciaAttribution.cs`).
+
+
+## Mapa de la costa (Google Maps)
+
+El componente central de Observación y Predicción es `CoastMap` (`src/Stuar.IO.Web/Components/Shared/CoastMap.razor`
+y `wwwroot/js/coast-map.js`): un mapa de Google Maps con los elementos singulares de la costa. De momento son las
+bateas de cultivo de mejillón (puntos) y los polígonos de bateas (áreas). Al pulsar una batea o un polígono se abre
+su ficha.
+
+En Observación el mapa muestra además las **estaciones meteorológicas de MeteoGalicia** de la costa (círculos
+azules, en gris si su último dato tiene más de 3 horas). Al pulsar una se ven sus últimas medidas, agrupadas como en
+las tarjetas, con un enlace a su tarjeta en la página. Las capas se piden con `/mapa/elementos.json?estado=true&estaciones=true`
+(parámetros `ShowHarvestStatus` y `ShowWeatherStations` de `CoastMap`).
+
+También muestra las **plataformas del Observatorio Costeiro** (boyas y estaciones océano-meteorológicas), como rombos
+morados, con la cita que exige el Observatorio en su ficha (`&plataformas=true`, parámetro `ShowPlatforms`).
+Mientras no se configure `ObservatorioCosteiro:ApiKey`, la API responde 503 y esta capa queda vacía, sin aviso en
+el mapa: la sección de plataformas de la página ya explica que falta la conexión.
+
+- Las bateas se pintan en un único lienzo (canvas) sobre el mapa, no como marcadores, para que miles de puntos no
+  ralenticen el navegador.
+- El navegador pide los datos a la web (`/mapa/elementos.json`, comprimido y con caché de 1 h), nunca directamente
+  a la API ni a las fuentes.
+- El mapa se abre encuadrado en las Rías Baixas (de Muros-Noia a Baiona; `RIAS_BAIXAS` en `coast-map.js`). El zoom
+  se ajusta al tamaño de la pantalla.
+
+Necesita una clave de navegador de la **Maps JavaScript API**. Restríngela en Google Cloud a los dominios de la web,
+porque viaja en la página. Autoriza el dominio entero (por ejemplo `localhost:5162/*`), no páginas sueltas,
+porque el mapa está en Observación y en Predicción. No la guardes en el repositorio:
+
+```bash
+dotnet user-secrets init --project src/Stuar.IO.Web
+dotnet user-secrets set "GoogleMaps:ApiKey" "<clave>" --project src/Stuar.IO.Web
+# o bien la variable de entorno GoogleMaps__ApiKey
+```
+
+Sin clave, las páginas muestran un aviso en lugar del mapa.
+
+## Fuente de datos: Pesca de Galicia (bateas)
+
+Las bateas y los polígonos salen del visor público de cuadrículas de Pesca de Galicia (Consellería do Mar):
+`https://www.pescadegalicia.gal/ubicacion-cuadriculas/visor`. No hay API documentada, así que el cliente reproduce
+lo que hace el visor: abre la página para obtener la cookie de sesión y el token CSRF, y pide con POST
+`cargar-mapa` (cuadrículas) y `cargar-poligonos` (contornos). Las coordenadas llegan en ETRS89 / UTM 29N y se
+convierten a WGS84.
+
+- **Bateas:** solo las cuadrículas ocupadas cuyo subtipo es «Batea» (unas 3.600). Se descartan las libres, las que
+  están en trámite y las líneas de cultivo o jaulas. Si la ubicación del registro difiere de la física, se indica.
+- **Caché:** 24 h (`PescaDeGalicia:CacheDuration`). Si el visor falla, se sirven los últimos datos obtenidos y no se
+  reintenta hasta pasados 5 minutos. Sin datos previos, la API responde 502.
+- **Atribución:** su aviso legal permite la reutilización, también comercial, citando la fuente y sin desnaturalizar
+  la información. La cita está en `PescaDeGaliciaAttribution` y aparece bajo el mapa y en el aviso legal.
+- Si el visor cambia de formato, los tests con fixtures seguirán pasando: revisa la descarga real
+  (`GET /api/v1/costa/bateas`) cuando falle en producción.
+
+## Fuente de datos: INTECMAR (estado de los polígonos)
+
+En Observación, el mapa colorea cada polígono de bateas, y las bateas que contiene, según su estado para
+biotoxinas marinas: abierto (verde), cerrado (rojo), parcialmente cerrado (ámbar) o sin datos (gris).
+
+- **Servicio:** API REST pública del INTECMAR, documentada en
+  `https://www.intecmar.gal/Informacion/ServizoEstadoZonas.pdf`. Se usa
+  `GET https://www.intecmar.gal/Api/EstadoZonasProducion/EstadoZonasBiotoxinas?Tipo=BI_CV` («Cultivos en viveiros
+  flotantes»), que no necesita clave.
+- **Caché:** 15 minutos (`Intecmar:CacheDuration`). No se sirven datos antiguos si el INTECMAR falla: el mapa
+  muestra las bateas y avisa de que falta el estado.
+- **Cruce con los polígonos:** las zonas del INTECMAR y los polígonos de Pesca de Galicia no comparten
+  identificadores. `IntecmarZoneMatcher` los asocia por nombre con reglas como «A Pobra X» → «Caramiñal X»,
+  «Grove X» → «O Grove X» o «Bueu A1» → «Bueu A», más dos excepciones explícitas. Un polígono con varias zonas
+  está parcialmente cerrado si solo algunas lo están.
+- **Zonas sin polígono:** si el INTECMAR añade una zona que no encaja, aparece en `unmatchedZones` y en el log como
+  aviso. Revisa entonces las reglas.
+- **Lo que no se interpreta:** los códigos de situación (B1, C3, D, CC…) se muestran tal cual, porque su definición
+  (Orde do 14 de novembro de 1995) no está publicada en un formato verificable.
+
+## Fuente de datos: MeteoSIX (predicción)
+
+En Predicción, el mapa muestra las mismas bateas y polígonos. Al pinchar uno, la ficha muestra la predicción de
+MeteoSIX en ese punto para el plazo elegido en el selector del mapa: ahora, 12 h, 24 h, 48 h o 72 h. Al cambiar
+el plazo, la ficha abierta se actualiza sin volver a pedir datos.
+
+Desde la ficha, «Ver gráficas de la predicción» abre la página del elemento: `/prediccion/batea/{nº de registro}`
+o `/prediccion/poligono/{nombre}`. Tiene una gráfica por variable, todas con el mismo eje temporal:
+
+- **Atmósfera:** temperatura, precipitación, viento con flechas de dirección, humedad y nubosidad, y presión.
+- **Oleaje:** altura con dirección, y periodo.
+- **Agua:** temperatura y salinidad.
+
+Debajo va la tabla hora a hora. Las gráficas son SVG generado en el servidor
+(`Components/Shared/ForecastChart.razor`). El elemento `<stuar-forecast-chart>` (`wwwroot/js/forecast-chart.js`)
+añade la línea de lectura y la ayuda emergente, sincronizadas entre gráficas y también con el teclado.
+
+- **Servicio:** `GET https://servizos.meteogalicia.gal/apiv5/getNumericForecastInfo`
+  ([documentación](https://www.meteogalicia.gal/web/modelos-numericos/meteosix)). Es gratuito, pero exige una
+  clave (`API_KEY`), que se pide en esa misma página. Sin clave, la API responde 503 y la ficha lo indica.
+
+  ```bash
+  dotnet user-secrets init --project src/Stuar.IO.Api
+  dotnet user-secrets set "MeteoSix:ApiKey" "<clave>" --project src/Stuar.IO.Api
+  # o bien la variable de entorno MeteoSix__ApiKey
+  ```
+
+- **Bajo demanda:** MeteoSIX admite como mucho 20 puntos por petición, así que no se consulta para las 3.600
+  bateas a la vez. Se pide solo el punto que se pincha (la batea o el centro del polígono).
+- **Tres peticiones por punto:** una por grupo, porque cada grupo sale de un modelo distinto. Atmósfera usa WRF;
+  oleaje, SWAN o WW3; agua (temperatura y salinidad), MOHID o ROMS. Si el punto queda fuera de la malla de un
+  modelo (excepción 216), los demás grupos se muestran y la ficha lo indica.
+- **Caché:** una hora (`MeteoSix:CacheDuration`), en una malla de 0,005° (unos 500 m, `MeteoSix:GridDegrees`): las
+  bateas cercanas comparten la misma consulta.
+- **Plazos:** cada modelo llega hasta un plazo distinto. MOHID cubre las rías unas 48 h; WRF, SWAN y WW3, de 3 a
+  4 días. A un plazo sin datos, la ficha muestra «Sin predicción a este plazo».
+- **Formato:** la API v5 no tiene una especificación pública en vigor (el PDF del manual da 404). El cliente se ha
+  escrito con la guía de la v4 y es tolerante: horas con desfase abreviado («+01»), valores `-9999` y `null`
+  como ausencia de dato, y excepciones globales o por punto. Los fixtures de los tests reproducen ese formato.
+  Cuando haya clave, conviene contrastarlos con una respuesta real.
+
+## Textos legales
+
+La web incluye tres páginas enlazadas desde el pie: `/aviso-legal` (art. 10 LSSI-CE, fuentes de los datos y
+exención de responsabilidad), `/privacidad` (RGPD y LOPDGDD) y `/cookies` (art. 22.2 LSSI-CE).
+
+Los datos del titular se leen de la sección `Legal` de `src/Stuar.IO.Web/appsettings.json`
+(`OwnerName`, `TaxId`, `Address`, `ContactEmail`, `RegistryData` si es una sociedad, `HostingProvider` y
+`LogRetentionDays`). Mientras quede algún marcador entre corchetes, las páginas muestran un aviso en desarrollo.
+Al modificar los textos, actualiza `LegalTexts.LastUpdated`.
+
+Revisa la política de cookies y la de privacidad cada vez que se añada analítica, formularios, mapas u otros
+servicios de terceros.

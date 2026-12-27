@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DTOs y rutas compartidas entre la API, la web y la app móvil de Stuar.io.</Description>
+  </PropertyGroup>
+
+</Project>

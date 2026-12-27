@@ -1,0 +1,164 @@
+@page "/aviso-legal"
+@using Stuar.IO.Contracts.Coast
+@using Stuar.IO.Contracts.Forecast
+@using Stuar.IO.Contracts.Observation
+
+<PageTitle>Aviso legal · Stuar.io</PageTitle>
+
+<LegalPage Title="Aviso legal">
+    <h2>1. Datos identificativos</h2>
+    <p>
+        En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la
+        información y de comercio electrónico (LSSI-CE), se informa de los datos del titular de este sitio web:
+    </p>
+    <LegalOwnerData />
+
+    <h2>2. Objeto</h2>
+    <p>
+        Stuar.io es un sitio web informativo que permite consultar variables meteorológicas y oceanográficas de las
+        rías gallegas, junto con un mapa de los elementos singulares de la costa, como las bateas de cultivo de
+        mejillón, a partir de datos públicos de terceros. El acceso es libre y gratuito y no requiere registro.
+    </p>
+
+    <h2>3. Condiciones de uso</h2>
+    <p>
+        El acceso y la navegación por el sitio atribuyen la condición de persona usuaria e implican la aceptación de
+        este aviso legal. La persona usuaria se compromete a hacer un uso adecuado del sitio conforme a la ley, la
+        buena fe y el orden público, y a no emplearlo para actividades ilícitas ni para dañar, sobrecargar o impedir
+        el normal funcionamiento del sitio o de los sistemas de terceros.
+    </p>
+    <p>
+        Queda prohibida la extracción masiva y automatizada de datos a través del sitio. Quien necesite los datos
+        de forma sistemática debe obtenerlos directamente de las fuentes originales indicadas en el apartado
+        siguiente, respetando sus condiciones.
+    </p>
+
+    <h2>4. Fuentes de los datos y atribución</h2>
+    <p>
+        Los datos que se muestran no son elaborados por Stuar.io, sino que proceden de las siguientes fuentes
+        públicas y se reutilizan conforme a la Ley 37/2007, de 16 de noviembre, sobre reutilización de la
+        información del sector público, y a las condiciones de reutilización de la Xunta de Galicia, que permiten su
+        uso citando la fuente y sin desnaturalizar su contenido.
+    </p>
+
+    <h3>Observatorio Costeiro da Xunta de Galicia</h3>
+    <p>
+        Los datos de las plataformas oceanográficas han sido cedidos gratuitamente por el
+        <a href="@ObservatorioCosteiroAttribution.ObservatorioUrl" target="_blank" rel="noopener">@ObservatorioCosteiroAttribution.ObservatorioName</a>
+        (@ObservatorioCosteiroAttribution.ObservatorioDisplayUrl) para su uso.
+        @ObservatorioCosteiroAttribution.SourcesStatement
+        @ObservatorioCosteiroAttribution.Disclaimer
+        El @ObservatorioCosteiroAttribution.ObservatorioName forma parte del
+        <a href="@ObservatorioCosteiroAttribution.RaiaUrl" target="_blank" rel="noopener">@ObservatorioCosteiroAttribution.RaiaName</a>
+        (@ObservatorioCosteiroAttribution.RaiaDisplayUrl).
+    </p>
+    <p>
+        Cada plataforma indica junto a sus datos la variable, la estación y las fechas correspondientes, según la
+        fórmula de cita establecida por el Observatorio.
+    </p>
+
+    <h3>MeteoGalicia</h3>
+    <p>
+        Los datos de las estaciones meteorológicas proceden de
+        <a href="@MeteoGaliciaAttribution.Url" target="_blank" rel="noopener">@MeteoGaliciaAttribution.Name</a>,
+        @MeteoGaliciaAttribution.Organisation (@MeteoGaliciaAttribution.DisplayUrl).
+    </p>
+    <p>
+        La predicción de la sección Predicción procede de
+        <a href="@MeteoSixAttribution.Url" target="_blank" rel="noopener">@MeteoSixAttribution.Name</a>, el servicio de
+        predicción numérica de MeteoGalicia. Es la salida directa de sus modelos (WRF para la atmósfera, SWAN y WW3
+        para el oleaje, y MOHID y ROMS para el agua), sin revisión de un predictor. Stuar.io la pide para el punto de
+        cada batea o polígono que se consulta y muestra el valor previsto para el plazo elegido.
+    </p>
+
+    <h3>Pesca de Galicia (Consellería do Mar)</h3>
+    <p>
+        La ubicación de las bateas de cultivo de mejillón y de los polígonos de bateas procede del
+        <a href="@PescaDeGaliciaAttribution.ViewerUrl" target="_blank" rel="noopener">visor de cuadrículas</a> y del
+        Rexistro de establecementos de acuicultura de
+        <a href="@PescaDeGaliciaAttribution.Url" target="_blank" rel="noopener">@PescaDeGaliciaAttribution.Name</a>,
+        @PescaDeGaliciaAttribution.Organisation (@PescaDeGaliciaAttribution.DisplayUrl). Stuar.io muestra solo las
+        cuadrículas ocupadas por una batea registrada; las coordenadas se convierten del sistema ETRS89 / UTM 29N
+        al utilizado por el mapa.
+    </p>
+
+    <h3>INTECMAR</h3>
+    <p>
+        El estado de los polígonos de bateas (abierto o cerrado por biotoxinas marinas) procede del servicio de estado
+        de las zonas de producción del
+        <a href="@IntecmarAttribution.Url" target="_blank" rel="noopener">@IntecmarAttribution.Name</a>
+        (@IntecmarAttribution.FullName, @IntecmarAttribution.Organisation, @IntecmarAttribution.DisplayUrl).
+        Las zonas de producción del INTECMAR no siempre coinciden con los polígonos: cuando un polígono abarca varias
+        zonas y solo algunas están cerradas, se muestra como «parcialmente cerrado», y los polígonos para los que el
+        INTECMAR no publica estado aparecen «sin datos».
+    </p>
+
+    <h3>Google Maps</h3>
+    <p>
+        El mapa base y la cartografía de fondo son de Google Maps y están sujetos a sus
+        <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">condiciones de uso</a>.
+    </p>
+
+    <p>
+        Stuar.io es una iniciativa independiente: no está vinculada a estas entidades ni cuenta con su respaldo, y
+        ninguna de ellas es responsable de la forma en que aquí se presentan sus datos. Stuar.io se limita a
+        seleccionar, traducir los nombres de las variables y dar formato a los datos, sin alterar sus valores, y
+        muestra solo las medidas marcadas como válidas por cada fuente. La posición de las bateas es la que figura
+        en el registro oficial y puede no coincidir exactamente con su situación real en cada momento.
+    </p>
+
+    <h2>5. Exención de responsabilidad</h2>
+    <p>
+        Los datos se obtienen de forma automática y se muestran con carácter meramente informativo. Pueden contener
+        errores, llegar con retraso o no estar disponibles por fallos de los equipos de medida, de las fuentes o de
+        las comunicaciones. El titular no garantiza su exactitud, integridad ni actualidad, y no se hace responsable
+        de las decisiones que se tomen a partir de ellos.
+    </p>
+    <p class="legal-callout">
+        <strong>Stuar.io no es una fuente oficial y no debe utilizarse para la navegación ni para decisiones que
+        afecten a la seguridad de las personas o de los bienes.</strong>
+        Del mismo modo, el estado de los polígonos de bateas es orientativo: la situación oficial de cada zona de
+        producción es la que establecen las resoluciones de apertura y cierre del INTECMAR, y no debe usarse para
+        decidir la extracción o comercialización de moluscos. La predicción de MeteoSIX es numérica y automática,
+        y puede diferir de las predicciones y avisos oficiales.
+        Antes de salir al mar, consulta las predicciones y los avisos oficiales de
+        <a href="https://www.meteogalicia.gal" target="_blank" rel="noopener">MeteoGalicia</a>, de la
+        <a href="https://www.aemet.es" target="_blank" rel="noopener">Agencia Estatal de Meteorología (AEMET)</a>
+        y las indicaciones de Salvamento Marítimo y de las capitanías marítimas. En caso de emergencia, llama al
+        <strong>112</strong>.
+    </p>
+    <p>
+        El titular procurará que el sitio esté disponible de forma continuada, pero no garantiza la ausencia de
+        interrupciones o errores, y podrá suspender temporalmente el acceso por razones técnicas o de mantenimiento.
+    </p>
+
+    <h2>6. Propiedad intelectual e industrial</h2>
+    <p>
+        El diseño, el código, los textos propios, el logotipo y la marca Stuar.io pertenecen a su titular o se usan
+        con autorización. Se prohíbe su reproducción, distribución o transformación sin autorización expresa, salvo
+        para uso personal y privado.
+    </p>
+    <p>
+        Los datos meteorológicos y oceanográficos son propiedad de sus respectivas fuentes y están sujetos a sus
+        condiciones de uso. La tipografía Montserrat se distribuye con licencia SIL Open Font License.
+    </p>
+
+    <h2>7. Enlaces a otros sitios</h2>
+    <p>
+        Los enlaces a sitios de terceros se ofrecen solo como referencia. El titular no controla esos sitios ni
+        responde de sus contenidos o de sus políticas de privacidad.
+    </p>
+
+    <h2>8. Modificaciones</h2>
+    <p>
+        El titular puede modificar este aviso legal en cualquier momento. La versión vigente es la publicada en
+        esta página, con la fecha de su última actualización.
+    </p>
+
+    <h2>9. Legislación aplicable y jurisdicción</h2>
+    <p>
+        Este aviso legal se rige por la legislación española. Para cualquier controversia, las partes se someten a
+        los juzgados y tribunales que correspondan conforme a la ley; cuando la persona usuaria sea consumidora,
+        serán los de su domicilio.
+    </p>
+</LegalPage>

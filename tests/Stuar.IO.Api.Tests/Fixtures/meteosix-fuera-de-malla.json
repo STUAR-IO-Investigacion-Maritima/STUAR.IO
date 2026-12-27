@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "days": null,
+        "exception": { "code": "216", "message": "El punto indicado cae fuera de los límites geográficos para los cuales hay datos." }
+      }
+    }
+  ]
+}

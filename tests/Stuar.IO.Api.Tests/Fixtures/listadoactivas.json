@@ -1,0 +1,58 @@
+[
+  {
+    "id": 15001,
+    "concello": "VILAGARCÍA DE AROUSA",
+    "provincia": "Pontevedra",
+    "nome": "Plataforma de Cortegada",
+    "notaHtmles": null,
+    "codigoWM0": 6201038,
+    "coordenadas": { "lat": 4719483.0, "lng": 517850.0, "tipoCoord": "UTM - ETRS89 - MDT250  (EPSG: 25829)" },
+    "ultimasmedicions": [
+      {
+        "idMedida": 1, "codigoParametro": "TAU", "descricionParametroES": "Temperatura del agua",
+        "tituloWEs": "Temperatura del agua en la zona superficial (1m)", "unidade": "°C", "precision": 3, "ordeP": 1, "ordeT": 2,
+        "medicions": [ { "data": "2026-12-23T18:20:00Z", "valor": 13.705, "codigoValidacion": 1, "idTipoIntervalo": 1 } ]
+      },
+      {
+        "idMedida": 2, "codigoParametro": "SAL", "descricionParametroES": "Salinidad del agua",
+        "tituloWEs": "Salinidad del agua en la zona superficial (1m)", "unidade": "-", "precision": 3, "ordeP": 2, "ordeT": 2,
+        "medicions": [ { "data": "2026-12-23T18:20:00Z", "valor": 26.311, "codigoValidacion": 1, "idTipoIntervalo": 1 } ]
+      },
+      {
+        "idMedida": 3, "codigoParametro": "VV", "descricionParametroES": "Velocidad del Viento",
+        "tituloWEs": "Velocidad del viento (5m)", "unidade": "m/s", "precision": 2, "ordeP": 12, "ordeT": 1,
+        "medicions": [ { "data": "2026-12-23T18:10:00Z", "valor": 0.08, "codigoValidacion": 1, "idTipoIntervalo": 1 } ]
+      },
+      {
+        "idMedida": 4, "codigoParametro": "TA", "descricionParametroES": "Temperatura del aire",
+        "tituloWEs": "Temperatura del aire (5m)", "unidade": "°C", "precision": 2, "ordeP": 9, "ordeT": 1,
+        "medicions": [ { "data": "2026-12-23T18:20:00Z", "valor": -9999, "codigoValidacion": 9, "idTipoIntervalo": 1 } ]
+      },
+      {
+        "idMedida": 5, "codigoParametro": "HR", "descricionParametroES": "Humedad relativa",
+        "tituloWEs": "Media horaria de la Humedad relativa del aire (5m)", "unidade": "%", "precision": 0, "ordeP": 11, "ordeT": 1,
+        "medicions": [ { "data": "2026-12-23T17:00:00Z", "valor": 87.0, "codigoValidacion": 1, "idTipoIntervalo": 2 } ]
+      },
+      {
+        "idMedida": 6, "codigoParametro": "V-U04", "descricionParametroES": "Velocidad U",
+        "tituloWEs": "Componente U celda 4", "unidade": "cm/s", "precision": 1, "ordeP": 20, "ordeT": 1,
+        "medicions": [ { "data": "2026-12-23T18:20:00Z", "valor": 3.1, "codigoValidacion": 1, "idTipoIntervalo": 1 } ]
+      },
+      {
+        "idMedida": 7, "codigoParametro": "CON", "descricionParametroES": "Conductividade del agua",
+        "tituloWEs": "Conductividad del agua en la zona superficial (1m)", "unidade": "mS/cm", "precision": 3, "ordeP": 3, "ordeT": 2,
+        "medicions": [ { "data": "2026-12-23T18:20:00Z", "valor": 32.2, "codigoValidacion": 3, "idTipoIntervalo": 1 } ]
+      }
+    ]
+  },
+  {
+    "id": 15100,
+    "concello": "REDONDELA",
+    "provincia": "Pontevedra",
+    "nome": "Estación de Rande",
+    "notaHtmles": "<p>La Estación de Rande no es una plataforma flotante y por lo tanto la profundidad de los equipos var&iacute;a con la marea.</p>\r\n",
+    "codigoWM0": null,
+    "coordenadas": { "lat": 4681858.0, "lng": 528147.0, "tipoCoord": "UTM - ETRS89 - MDT250  (EPSG: 25829)" },
+    "ultimasmedicions": []
+  }
+]

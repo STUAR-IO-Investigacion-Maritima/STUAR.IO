@@ -1,0 +1,7 @@
+<a class="boton-flecha @(Light ? "boton-flecha--light" : null)" href="@Href">@ChildContent</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    [Parameter] public bool Light { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
