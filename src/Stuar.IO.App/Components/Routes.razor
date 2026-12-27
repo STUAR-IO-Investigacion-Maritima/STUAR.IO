@@ -1,0 +1,7 @@
+@* Las páginas son las de la web (Stuar.IO.UI); la app solo aporta el marco nativo. *@
+<Router AppAssembly="typeof(StuarUiHost).Assembly" NotFoundPage="typeof(Stuar.IO.UI.Components.Pages.NotFound)">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Stuar.IO.UI.Components.Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>

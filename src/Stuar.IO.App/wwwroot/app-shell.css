@@ -1,0 +1,9 @@
+/* Ajustes de la app sobre los estilos de la web (Stuar.IO.UI/wwwroot/app.css). */
+
+/* Zonas seguras (muesca, barra de estado) cuando la vista ocupa toda la pantalla. */
+.site-header { padding-top: env(safe-area-inset-top); }
+.main-content { margin-top: calc(var(--header-h) + env(safe-area-inset-top)); }
+.site-footer { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Sin resaltado gris al tocar enlaces y botones. */
+a, button, label { -webkit-tap-highlight-color: transparent; }

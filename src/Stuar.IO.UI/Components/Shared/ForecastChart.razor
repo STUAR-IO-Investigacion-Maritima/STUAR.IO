@@ -1,0 +1,316 @@
+@using System.Globalization
+@using System.Text.Json
+@* Gráfica horaria de una variable de MeteoSIX, en SVG generado en el servidor. El elemento <stuar-forecast-chart>
+   (wwwroot/js/forecast-chart.js) le añade la línea de lectura y la ayuda emergente; sin JavaScript se ve igual. *@
+
+@if (HasData)
+{
+    <figure class="forecast-chart">
+        <figcaption class="forecast-chart__caption">
+            <span class="forecast-chart__title">@Title</span>
+            <span class="forecast-chart__unit">@Unit@(Directions is null ? "" : " · las flechas indican hacia dónde va")</span>
+            @if (Series.Count > 1)
+            {
+                <span class="forecast-chart__legend">
+                    @foreach (var s in Series)
+                    {
+                        <span class="forecast-chart__key"><span class="forecast-chart__swatch" style="background:@s.Color"></span>@s.Name</span>
+                    }
+                </span>
+            }
+        </figcaption>
+        <stuar-forecast-chart data-x="@Json(Xs)" data-times="@Json(TimeLabels)" data-series="@Json(SeriesData)" data-width="@F(Width)">
+            <div class="forecast-chart__scroll">
+                <div class="forecast-chart__frame">
+                    <svg viewBox="0 0 @F(Width) @F(Height)" role="img" aria-label="@AriaLabel" focusable="false">
+                        @* Rejilla horizontal y marcas del eje Y. *@
+                        @foreach (var tick in YTicks)
+                        {
+                            <g>
+                                <line class="forecast-chart__grid" x1="@F(Left)" x2="@F(Width - Right)" y1="@F(Y(tick))" y2="@F(Y(tick))" />
+                                <text class="forecast-chart__tick" x="@F(Left - 8)" y="@F(Y(tick) + 4)" text-anchor="end">@FormatTick(tick)</text>
+                            </g>
+                        }
+                        @* Eje temporal: un trazo por día y horas 06/12/18 en hora peninsular. *@
+                        @foreach (var mark in TimeMarks)
+                        {
+                            <g>
+                                @if (mark.Midnight)
+                                {
+                                    <line class="forecast-chart__day" x1="@F(mark.X)" x2="@F(mark.X)" y1="@F(PlotTop)" y2="@F(PlotBottom + 6)" />
+                                }
+                                <text class="@(mark.Midnight ? "forecast-chart__tick forecast-chart__tick--day" : "forecast-chart__tick")"
+                                      x="@F(mark.X)" y="@F(PlotBottom + 20)" text-anchor="@(mark.Anchor)">@mark.Text</text>
+                            </g>
+                        }
+                        <line class="forecast-chart__axis" x1="@F(Left)" x2="@F(Width - Right)" y1="@F(PlotBottom)" y2="@F(PlotBottom)" />
+
+                        @foreach (var s in Series.Where(s => s.Kind == ForecastChartKind.Column))
+                        {
+                            @foreach (var bar in Columns(s))
+                            {
+                                <path d="@bar" fill="@s.Color" />
+                            }
+                        }
+                        @foreach (var s in Series.Where(s => s.Kind == ForecastChartKind.Line))
+                        {
+                            <path d="@LinePath(s)" fill="none" stroke="@s.Color" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                            @* Un punto aislado (sin vecinos) no forma línea: se marca con un punto. *@
+                            @foreach (var i in IsolatedPoints(s))
+                            {
+                                <circle cx="@F(Xs[i])" cy="@F(Y(s.Values[i]!.Value))" r="3" fill="@s.Color" />
+                            }
+                        }
+                        <g>
+                            @foreach (var label in EndLabels)
+                            {
+                                <g><text class="forecast-chart__end-label" x="@F(label.X - 4)" y="@F(label.Y - 9)" text-anchor="end">@label.Text</text></g>
+                            }
+                        </g>
+
+                        @if (Directions is not null)
+                        {
+                            @foreach (var (x, degrees) in Arrows)
+                            {
+                                @* La flecha apunta hacia donde va el viento o el oleaje (procedencia + 180°). *@
+                                <path class="forecast-chart__arrow" d="M0,-7 L4.5,4 L0,1.5 L-4.5,4 Z"
+                                      transform="translate(@F(x) @F(ArrowBandY)) rotate(@F((degrees + 180) % 360))" />
+                            }
+                        }
+                    </svg>
+                    <div class="forecast-chart__tooltip" hidden></div>
+                </div>
+            </div>
+        </stuar-forecast-chart>
+    </figure>
+}
+
+@code {
+    private const double Width = 960, Left = 56, PlotHeight = 160, Bottom = 30;
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Unidad del eje Y, p. ej. «°C» o «km/h».</summary>
+    [Parameter, EditorRequired] public string Unit { get; set; } = "";
+
+    /// <summary>Horas de la gráfica (UTC); todas las gráficas de la página comparten las mismas.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DateTimeOffset> Times { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<ForecastChartSeries> Series { get; set; } = [];
+
+    /// <summary>Dirección de procedencia por hora (viento, oleaje), dibujada como flechas cada 3 horas.</summary>
+    [Parameter] public IReadOnlyList<double?>? Directions { get; set; }
+
+    /// <summary>Límites fijos del eje Y (p. ej. 0–100 para porcentajes).</summary>
+    [Parameter] public double? Min { get; set; }
+
+    [Parameter] public double? Max { get; set; }
+
+    /// <summary>El eje Y empieza en cero (cantidades como lluvia, viento u oleaje).</summary>
+    [Parameter] public bool ZeroBased { get; set; }
+
+    private bool HasData => Times.Count > 1 && Series.Any(s => s.Values.Any(v => v is not null));
+
+    // Mismo margen en todas las gráficas, para que las horas queden alineadas de una a otra.
+    private const double Right = 20;
+    private double Top => Directions is null ? 12 : 40;
+    private double Height => Top + PlotHeight + Bottom;
+    private double PlotTop => Top;
+    private double PlotBottom => Top + PlotHeight;
+    private double ArrowBandY => 18;
+
+    private double[] Xs = [];
+    private double[] YTicks = [];
+    private double yMin, yMax, yStep;
+
+    protected override void OnParametersSet()
+    {
+        if (!HasData)
+        {
+            return;
+        }
+
+        var start = Times[0];
+        var span = (Times[^1] - start).TotalHours;
+        var plotWidth = Width - Left - Right;
+        Xs = Times.Select(t => Left + (t - start).TotalHours / span * plotWidth).ToArray();
+
+        var values = Series.SelectMany(s => s.Values).OfType<double>().ToList();
+        var lo = Min ?? (ZeroBased ? 0 : values.Min());
+        var hi = Max ?? values.Max();
+        (yMin, yMax, yStep) = Min is not null && Max is not null ? (lo, hi, (hi - lo) / 4) : Nice(lo, hi);
+        var ticks = new List<double>();
+        for (var t = yMin; t <= yMax + yStep / 1000; t += yStep)
+        {
+            ticks.Add(Math.Round(t, 6));
+        }
+        YTicks = [.. ticks];
+    }
+
+    /// <summary>Escala «redonda» con unas 4 divisiones (1, 2, 2,5 o 5 × 10ⁿ).</summary>
+    private static (double Min, double Max, double Step) Nice(double lo, double hi)
+    {
+        if (hi - lo < 1e-9)
+        {
+            lo -= Math.Max(1, Math.Abs(lo) * .05);
+            hi += Math.Max(1, Math.Abs(hi) * .05);
+        }
+        var raw = (hi - lo) / 4;
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var normalized = raw / magnitude;
+        var step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10) * magnitude;
+        return (Math.Floor(lo / step) * step, Math.Ceiling(hi / step) * step, step);
+    }
+
+    private double Y(double value) => PlotBottom - (value - yMin) / (yMax - yMin) * PlotHeight;
+
+    private static string F(double value) => value.ToString("0.##", Invariant);
+
+    private string FormatTick(double value)
+    {
+        var decimals = yStep >= 1 ? 0 : yStep >= .1 ? 1 : 2;
+        return value.ToString("N" + decimals, LocalTime.Culture);
+    }
+
+    private string LinePath(ForecastChartSeries s)
+    {
+        var path = new System.Text.StringBuilder();
+        var drawing = false;
+        for (var i = 0; i < s.Values.Count && i < Xs.Length; i++)
+        {
+            if (s.Values[i] is not { } v)
+            {
+                drawing = false;
+                continue;
+            }
+            path.Append(drawing ? 'L' : 'M').Append(F(Xs[i])).Append(',').Append(F(Y(v))).Append(' ');
+            drawing = true;
+        }
+        return path.ToString().TrimEnd();
+    }
+
+    private IEnumerable<int> IsolatedPoints(ForecastChartSeries s) => Enumerable.Range(0, Math.Min(s.Values.Count, Xs.Length))
+        .Where(i => s.Values[i] is not null
+                    && (i == 0 || s.Values[i - 1] is null)
+                    && (i == s.Values.Count - 1 || s.Values[i + 1] is null));
+
+    /// <summary>Columnas de 24 px como mucho, con 2 px de separación y el extremo superior redondeado.</summary>
+    private IEnumerable<string> Columns(ForecastChartSeries s)
+    {
+        var slot = Xs.Length > 1 ? Xs[1] - Xs[0] : 24;
+        var width = Math.Clamp(slot - 2, 1, 24);
+        var radius = Math.Min(4, width / 2);
+        for (var i = 0; i < s.Values.Count && i < Xs.Length; i++)
+        {
+            if (s.Values[i] is not { } v || v <= 0)
+            {
+                continue;
+            }
+            var x0 = Xs[i] - width / 2;
+            var x1 = Xs[i] + width / 2;
+            var top = Y(v);
+            var baseline = PlotBottom;
+            var r = Math.Min(radius, baseline - top);
+            yield return $"M{F(x0)},{F(baseline)} L{F(x0)},{F(top + r)} Q{F(x0)},{F(top)} {F(x0 + r)},{F(top)} " +
+                         $"L{F(x1 - r)},{F(top)} Q{F(x1)},{F(top)} {F(x1)},{F(top + r)} L{F(x1)},{F(baseline)} Z";
+        }
+    }
+
+    private IEnumerable<(double X, double Degrees)> Arrows
+    {
+        get
+        {
+            if (Directions is null)
+            {
+                yield break;
+            }
+            for (var i = 0; i < Directions.Count && i < Xs.Length; i++)
+            {
+                if (Directions[i] is { } d && LocalTime.ToMadrid(Times[i]).Hour % 3 == 0)
+                {
+                    yield return (Xs[i], d);
+                }
+            }
+        }
+    }
+
+    private sealed record TimeMark(double X, string Text, bool Midnight, string Anchor);
+
+    private IEnumerable<TimeMark> TimeMarks
+    {
+        get
+        {
+            for (var i = 0; i < Times.Count && i < Xs.Length; i++)
+            {
+                var local = LocalTime.ToMadrid(Times[i]);
+                if (local.Hour == 0)
+                {
+                    // Cerca del borde derecho, la etiqueta del día se alinea a la derecha para no salirse.
+                    var anchor = Xs[i] > Width - Right - 30 ? "end" : "middle";
+                    yield return new TimeMark(Xs[i], DayLabel(local), true, anchor);
+                }
+                else if (local.Hour % 6 == 0 && Xs[i] - Xs[0] > 20)
+                {
+                    yield return new TimeMark(Xs[i], local.ToString("HH", Invariant) + " h", false, "middle");
+                }
+            }
+        }
+    }
+
+    private static string DayLabel(DateTimeOffset local) =>
+        local.ToString("ddd d", LocalTime.Culture).Replace(".", "", StringComparison.Ordinal);
+
+    private sealed record EndLabel(double X, double Y, string Text);
+
+    /// <summary>Con varias series, cada una se nombra al final de su línea si los finales no se tocan.</summary>
+    private IReadOnlyList<EndLabel> EndLabels
+    {
+        get
+        {
+            if (Series.Count < 2)
+            {
+                return [];
+            }
+            var labels = new List<EndLabel>();
+            foreach (var s in Series)
+            {
+                var last = Enumerable.Range(0, Math.Min(s.Values.Count, Xs.Length)).LastOrDefault(i => s.Values[i] is not null, -1);
+                if (last >= 0)
+                {
+                    labels.Add(new EndLabel(Xs[last], Y(s.Values[last]!.Value), s.Name));
+                }
+            }
+            // Los nombres van sobre el final de cada línea; si los finales están cerca, basta con la leyenda.
+            var collide = labels.Any(a => labels.Any(b => a != b && Math.Abs(a.Y - b.Y) < 22 && Math.Abs(a.X - b.X) < 100)
+                                          || a.Y - 9 < PlotTop + 10);
+            return collide ? [] : labels;
+        }
+    }
+
+    private string[] TimeLabels => Times.Select(t => Stuar.IO.UI.Maps.ForecastText.Hour(t)).ToArray();
+
+    private object SeriesData => Series.Select(s => new
+    {
+        name = s.Name,
+        color = s.Color,
+        labels = s.Labels,
+        y = s.Values.Select(v => v is { } value ? Math.Round(Y(value), 2) : (double?)null),
+    });
+
+    private string AriaLabel
+    {
+        get
+        {
+            var parts = Series.Select(s =>
+            {
+                var values = s.Values.OfType<double>().ToList();
+                return values.Count == 0 ? null
+                    : $"{s.Name}: entre {values.Min().ToString("N1", LocalTime.Culture)} y {values.Max().ToString("N1", LocalTime.Culture)} {Unit}";
+            }).OfType<string>();
+            return $"{Title}. {string.Join("; ", parts)}, de {TimeLabels[0]} a {TimeLabels[^1]}. Valores hora a hora en la tabla de datos.";
+        }
+    }
+
+    private static string Json(object value) => JsonSerializer.Serialize(value);
+}

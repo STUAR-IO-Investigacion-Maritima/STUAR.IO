@@ -5,17 +5,21 @@ Consulta de variables climatológicas y meteorológicas de las rías gallegas, c
 ## Estructura
 
 ```
-Stuar.IO.slnx
+Stuar.IO.slnx               API, web y tests (lo que compila la integración continua)
+Stuar.IO.App.slnx           App móvil y las bibliotecas que usa
 ├── src/
-│   ├── Stuar.IO.Contracts   DTOs, rutas y opciones JSON compartidas (API, web y futura app MAUI)
-│   ├── Stuar.IO.Client      Cliente HTTP tipado de la API (IStuarApiClient), reutilizable desde MAUI
+│   ├── Stuar.IO.Contracts   DTOs, rutas y opciones JSON compartidas (API, web y app)
+│   ├── Stuar.IO.Client      Cliente HTTP tipado de la API (IStuarApiClient)
 │   ├── Stuar.IO.Api         API REST ASP.NET Core (Minimal APIs + OpenAPI)
-│   └── Stuar.IO.Web         Web Blazor (render en servidor, interactividad Server)
+│   ├── Stuar.IO.UI          Interfaz compartida: páginas, componentes, estilos, fuentes y scripts
+│   ├── Stuar.IO.Web         Web Blazor (render en servidor, interactividad Server)
+│   └── Stuar.IO.App         App .NET MAUI Blazor Hybrid para Android e iOS
 └── tests/
     └── Stuar.IO.Api.Tests   Tests de integración de la API (xUnit + WebApplicationFactory)
 ```
 
-Dependencias: `Web → Client → Contracts` y `Api → Contracts`. La web nunca referencia la API directamente: la consume por HTTP, igual que lo hará la app móvil.
+Dependencias: `Web → UI → Client → Contracts`, `App → UI` y `Api → Contracts`. Ni la web ni la app referencian la
+API directamente: la consumen por HTTP.
 
 ## Requisitos
 
@@ -77,7 +81,7 @@ dotnet test
 
 ## Diseño
 
-Inspirado en la estructura de [observatoriocosteiro.gal](https://observatoriocosteiro.gal/) (cabecera fija, hero a pantalla completa, sección «Qué es», tarjetas de cifras y mosaico de accesos) con una paleta verde. Los colores están definidos como variables CSS al principio de `src/Stuar.IO.Web/wwwroot/app.css`.
+Inspirado en la estructura de [observatoriocosteiro.gal](https://observatoriocosteiro.gal/) (cabecera fija, hero a pantalla completa, sección «Qué es», tarjetas de cifras y mosaico de accesos) con una paleta verde. Los colores están definidos como variables CSS al principio de `src/Stuar.IO.UI/wwwroot/app.css`.
 
 ## Fuente de datos: MeteoGalicia
 
@@ -101,7 +105,7 @@ y la sección incluye la mención completa (`MeteoGaliciaAttribution.cs`).
 
 ## Mapa de la costa (Google Maps)
 
-El componente central de Observación y Predicción es `CoastMap` (`src/Stuar.IO.Web/Components/Shared/CoastMap.razor`
+El componente central de Observación y Predicción es `CoastMap` (`src/Stuar.IO.UI/Components/Shared/CoastMap.razor`
 y `wwwroot/js/coast-map.js`): un mapa de Google Maps con los elementos singulares de la costa. De momento son las
 bateas de cultivo de mejillón (puntos) y los polígonos de bateas (áreas). Al pulsar una batea o un polígono se abre
 su ficha.
@@ -270,12 +274,50 @@ Mientras `AZURE_CLIENT_ID` no exista, el flujo solo compila y pasa los tests.
 - La API es pública, porque la futura app móvil la usará. La predicción de MeteoSIX va por puntos y se guarda en
   caché, pero conviene añadir un límite de peticiones antes de difundir la API.
 
+## App móvil (.NET MAUI)
+
+`src/Stuar.IO.App` es una app **Blazor Hybrid** para Android e iOS. Muestra las mismas páginas que la web (las de
+`Stuar.IO.UI`) dentro de una vista web nativa, sin servidor propio:
+
+- Llama directamente a la API pública (`StuarApi:BaseUrl`, la de Azure).
+- El mapa no pide `/mapa/*.json`, porque no hay web detrás: `coast-map.js` recibe una referencia a .NET
+  (`dataSource`) y le pide los mismos datos (`CoastMapDataSource`, que también usan los endpoints de la web).
+- Lo que cambia entre web y app se declara en `StuarUiHost` (modo de renderizado del mapa y origen de sus datos).
+
+### Requisitos
+
+```bash
+dotnet workload install maui-mobile
+```
+
+- **Android**: JDK 21 y el SDK de Android. El SDK se puede instalar desde el propio proyecto (acepta sus licencias):
+  `dotnet build src/Stuar.IO.App -t:InstallAndroidDependencies -f net11.0-android -p:AndroidSdkDirectory=$HOME/Library/Android/sdk -p:AcceptAndroidSDKLicenses=True`
+- **iOS**: un Mac con Xcode (de la App Store) y, para un iPhone real o la App Store, una cuenta de Apple Developer.
+
+### Configuración
+
+La app empaqueta `Resources/Raw/appsettings.json` (en el repositorio, sin claves) y, si existe,
+`Resources/Raw/appsettings.local.json` (fuera del repositorio): la clave de Google Maps y los datos del titular para
+los textos legales. Copia `src/Stuar.IO.App/appsettings.local.example.json` en esa carpeta y complétalo.
+
+La clave de Google Maps de la app viaja dentro del paquete: usa una clave **distinta** de la de la web, limitada a la
+Maps JavaScript API. La vista web de la app no tiene el dominio de la web: en Android las páginas se sirven desde
+`https://0.0.0.1/` y en iOS desde `app://0.0.0.1/`, así que la restricción por sitio web de la clave de la web no
+sirve para la app.
+
+### Compilar y ejecutar
+
+```bash
+dotnet build src/Stuar.IO.App -f net11.0-android -t:Run     # emulador o móvil Android conectado
+dotnet build src/Stuar.IO.App -f net11.0-ios -t:Run         # simulador de iOS (necesita Xcode)
+```
+
 ## Textos legales
 
 La web incluye tres páginas enlazadas desde el pie: `/aviso-legal` (art. 10 LSSI-CE, fuentes de los datos y
 exención de responsabilidad), `/privacidad` (RGPD y LOPDGDD) y `/cookies` (art. 22.2 LSSI-CE).
 
-Los datos del titular se leen de la sección `Legal` de `src/Stuar.IO.Web/appsettings.json`
+Los datos del titular se leen de la sección `Legal` de la configuración (`src/Stuar.IO.Web/appsettings.json` en la web)
 (`OwnerName`, `TaxId`, `Address`, `ContactEmail`, `RegistryData` si es una sociedad, `HostingProvider` y
 `LogRetentionDays`). Mientras quede algún marcador entre corchetes, las páginas muestran un aviso en desarrollo.
 Al modificar los textos, actualiza `LegalTexts.LastUpdated`.

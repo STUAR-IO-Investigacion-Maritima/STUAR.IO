@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Parámetros de despliegue con claves y datos del titular (ver infra/main.parameters.example.json)
 infra/*.local.json
+
+# Claves y datos del titular de la app (ver src/Stuar.IO.App/appsettings.local.example.json)
+src/Stuar.IO.App/Resources/Raw/appsettings.local.json

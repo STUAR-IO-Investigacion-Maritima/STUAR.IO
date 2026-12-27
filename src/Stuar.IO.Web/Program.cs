@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Components.Web;
 using Stuar.IO.Client;
+using Stuar.IO.UI;
 using Stuar.IO.Web.Components;
-using Stuar.IO.Web.Legal;
+using Stuar.IO.UI.Legal;
+using Stuar.IO.UI.Maps;
 using Stuar.IO.Web.Maps;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +15,12 @@ builder.Services.AddRazorComponents()
 var apiBaseUrl = builder.Configuration["StuarApi:BaseUrl"]
     ?? throw new InvalidOperationException("Falta la configuración 'StuarApi:BaseUrl'.");
 builder.Services.AddStuarApiClient(new Uri(apiBaseUrl));
+builder.Services.AddStuarUi(new StuarUiHost
+{
+    InteractiveRenderMode = RenderMode.InteractiveServer,
+    MapDataOverHttp = true,
+    IsDevelopment = builder.Environment.IsDevelopment(),
+});
 
 builder.Services.AddOptions<GoogleMapsOptions>()
     .Bind(builder.Configuration.GetSection(GoogleMapsOptions.SectionName));
@@ -59,6 +68,7 @@ app.MapHealthChecks("/health");
 app.MapCoastMapEndpoints();
 app.MapForecastMapEndpoints();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode()
+    .AddAdditionalAssemblies(typeof(StuarUiHost).Assembly);
 
 app.Run();
