@@ -263,7 +263,9 @@ Mientras `AZURE_CLIENT_ID` no exista, el flujo solo compila y pasa los tests.
 
 ### Notas
 
-- La web necesita WebSockets y afinidad de sesión (Blazor Server). El Bicep ya los activa.
+- La web necesita WebSockets (Blazor Server), y el Bicep los activa. La afinidad de sesión está desactivada: con una
+  sola instancia no hace falta, y así Azure no crea las cookies `ARRAffinity`. Si se escala a varias instancias,
+  hay que activarla y añadir esas cookies a la política de cookies.
 - Las dos aplicaciones exponen `/health`, que App Service usa para comprobar que responden.
 - La API es pública, porque la futura app móvil la usará. La predicción de MeteoSIX va por puntos y se guarda en
   caché, pero conviene añadir un límite de peticiones antes de difundir la API.

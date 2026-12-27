@@ -90,8 +90,10 @@ resource web 'Microsoft.Web/sites@2024-04-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
-    // Blazor Server mantiene un circuito por visitante: afinidad de sesión y WebSockets.
-    clientAffinityEnabled: true
+    // Blazor Server mantiene un circuito por visitante (WebSockets). Con una sola instancia no hace falta la
+    // afinidad de sesión, que crearía las cookies ARRAffinity; si se escala a varias, actívala y actualiza la
+    // política de cookies.
+    clientAffinityEnabled: false
     siteConfig: {
       linuxFxVersion: linuxFxVersion
       alwaysOn: true
