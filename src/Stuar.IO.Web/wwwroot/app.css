@@ -1010,3 +1010,9 @@ stuar-forecast-chart:focus-visible { outline: 2px solid var(--green-700); outlin
 .forecast-table th, .forecast-table td { padding: .3rem .7rem; border-bottom: 1px solid var(--green-100); text-align: right; }
 .forecast-table thead th { position: sticky; top: 0; background: var(--green-50); color: var(--green-900); }
 .forecast-table tbody th { text-align: left; font-weight: 600; color: var(--ink); }
+
+/* Portada: aviso de software libre. */
+.free-software .section__title { margin-bottom: 1rem; }
+.free-software a:not(.boton-flecha) { color: var(--green-700); }
+.free-software__link { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.5rem; }
+.free-software__url { font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
