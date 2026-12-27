@@ -5,6 +5,7 @@ using Stuar.IO.Web.Maps;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHealthChecks();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -37,6 +38,7 @@ app.UseHttpsRedirection();
 app.UseResponseCompression();
 
 app.MapStaticAssets();
+app.MapHealthChecks("/health");
 app.MapCoastMapEndpoints();
 app.MapForecastMapEndpoints();
 app.MapRazorComponents<App>()

@@ -213,6 +213,61 @@ añade la línea de lectura y la ayuda emergente, sincronizadas entre gráficas 
   como ausencia de dato, y excepciones globales o por punto. Los fixtures de los tests reproducen ese formato.
   Cuando haya clave, conviene contrastarlos con una respuesta real.
 
+## Despliegue en Azure
+
+La API y la web se publican en **Azure App Service (Linux, .NET 11)**, en la región **Spain Central**, con un plan
+**B1** compartido. La infraestructura está en `infra/main.bicep`. GitHub Actions
+(`.github/workflows/azure.yml`) compila y prueba cada cambio, y publica en Azure cada push a `main`.
+
+### 1. Infraestructura (una vez)
+
+```bash
+az login
+az group create -n stuario-rg -l spaincentral
+cp infra/main.parameters.example.json infra/main.parameters.local.json   # rellénalo; no se sube (.gitignore)
+az deployment group create -g stuario-rg -f infra/main.bicep -p @infra/main.parameters.local.json
+```
+
+El fichero local lleva las claves (Google Maps, MeteoSIX, Observatorio Costeiro) y los datos del titular para los
+textos legales. Esos valores acaban en la configuración de cada App Service. Para cambiar una clave, edita el
+fichero y vuelve a desplegar: el despliegue reescribe toda la configuración con lo que haya en él.
+
+### 2. Acceso de GitHub a Azure (una vez)
+
+Se usa OpenID Connect: GitHub no guarda ninguna contraseña de Azure.
+
+1. Crea una aplicación de Microsoft Entra ID y dale el rol *Website Contributor* sobre el grupo `stuario-rg`.
+2. Añádele una credencial federada para `repo:STUAR-IO-Investigacion-Maritima/STUAR.IO:environment:production`.
+3. En GitHub, en *Settings → Environments*, crea el entorno `production`. En *Settings → Secrets and variables →
+   Actions → Variables*, define:
+   - `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y `AZURE_SUBSCRIPTION_ID`;
+   - `AZURE_API_APP` y `AZURE_WEB_APP`, con los nombres que devuelve el despliegue de Bicep.
+
+Mientras `AZURE_CLIENT_ID` no exista, el flujo solo compila y pasa los tests.
+
+### 3. Dominio propio
+
+1. En el DNS del dominio, crea un registro `TXT asuid.<dominio>` con el valor `customDomainVerificationId` que
+   devuelve el despliegue.
+2. Crea también un `CNAME` hacia `<web>.azurewebsites.net` (para un subdominio como `www`) o un registro `A` hacia
+   la IP de la web (para el dominio raíz).
+3. Después, desde la CLI:
+
+   ```bash
+   az webapp config hostname add -g stuario-rg --webapp-name <web> --hostname <dominio>
+   az webapp config ssl create -g stuario-rg -n <web> --hostname <dominio>     # certificado gestionado, gratuito
+   az webapp config ssl bind -g stuario-rg -n <web> --certificate-thumbprint <huella> --ssl-type SNI
+   ```
+
+4. Añade el dominio a las restricciones de la clave de Google Maps (`https://<dominio>/*`).
+
+### Notas
+
+- La web necesita WebSockets y afinidad de sesión (Blazor Server). El Bicep ya los activa.
+- Las dos aplicaciones exponen `/health`, que App Service usa para comprobar que responden.
+- La API es pública, porque la futura app móvil la usará. La predicción de MeteoSIX va por puntos y se guarda en
+  caché, pero conviene añadir un límite de peticiones antes de difundir la API.
+
 ## Textos legales
 
 La web incluye tres páginas enlazadas desde el pie: `/aviso-legal` (art. 10 LSSI-CE, fuentes de los datos y

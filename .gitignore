@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Parámetros de despliegue con claves y datos del titular (ver infra/main.parameters.example.json)
+infra/*.local.json

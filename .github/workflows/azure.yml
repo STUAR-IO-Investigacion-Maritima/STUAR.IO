@@ -1,0 +1,78 @@
+# Compila y prueba Stuar.io en cada push y pull request; en cada push a main, además, publica la API y la web en
+# Azure App Service. El acceso a Azure usa OpenID Connect (sin contraseñas guardadas en GitHub): ver
+# «Despliegue en Azure» en el README. Mientras no estén definidas las variables AZURE_*, solo se compila y prueba.
+
+name: Azure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Tests
+        run: dotnet test Stuar.IO.slnx -c Release
+
+      - name: Publicar la API
+        run: dotnet publish src/Stuar.IO.Api -c Release -o out/api
+
+      - name: Publicar la web
+        run: dotnet publish src/Stuar.IO.Web -c Release -o out/web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stuario
+          path: out
+          retention-days: 7
+
+  deploy:
+    name: Publicar en Azure
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stuario
+          path: out
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # La API primero: la web nueva puede depender de rutas nuevas de la API.
+      - name: API
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_API_APP }}
+          package: out/api
+
+      - name: Web
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEB_APP }}
+          package: out/web
