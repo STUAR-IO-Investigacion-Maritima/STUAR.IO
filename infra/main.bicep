@@ -29,6 +29,9 @@ param meteoSixApiKey string = ''
 @secure()
 param observatorioCosteiroApiKey string = ''
 
+@description('Dominio principal de la web (p. ej. stuar.io); www.<dominio> redirige a él. Vacío si no hay dominio propio.')
+param canonicalHost string = ''
+
 @description('Datos del titular para el aviso legal y la política de privacidad.')
 param legalOwnerName string = ''
 param legalTaxId string = ''
@@ -101,6 +104,7 @@ resource web 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }
         { name: 'StuarApi__BaseUrl', value: 'https://${api.properties.defaultHostName}/' }
         { name: 'GoogleMaps__ApiKey', value: googleMapsApiKey }
+        { name: 'CanonicalHost', value: canonicalHost }
         { name: 'Legal__OwnerName', value: legalOwnerName }
         { name: 'Legal__TaxId', value: legalTaxId }
         { name: 'Legal__Address', value: legalAddress }

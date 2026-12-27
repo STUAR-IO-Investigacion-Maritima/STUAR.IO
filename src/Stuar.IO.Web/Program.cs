@@ -28,6 +28,23 @@ builder.Services.AddResponseCompression(options =>
 
 var app = builder.Build();
 
+// Dominio principal (p. ej. stuar.io): las visitas a www.<dominio> se redirigen a él de forma permanente.
+var canonicalHost = app.Configuration["CanonicalHost"];
+if (!string.IsNullOrWhiteSpace(canonicalHost))
+{
+    app.Use(async (context, next) =>
+    {
+        if (string.Equals(context.Request.Host.Host, $"www.{canonicalHost}", StringComparison.OrdinalIgnoreCase))
+        {
+            var request = context.Request;
+            context.Response.Redirect(
+                $"https://{canonicalHost}{request.PathBase}{request.Path}{request.QueryString}", permanent: true);
+            return;
+        }
+        await next();
+    });
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
