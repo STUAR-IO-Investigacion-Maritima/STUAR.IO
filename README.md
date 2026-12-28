@@ -320,9 +320,18 @@ La app empaqueta `Resources/Raw/appsettings.json` (en el repositorio, sin claves
 los textos legales. Copia `src/Stuar.IO.App/appsettings.local.example.json` en esa carpeta y complétalo.
 
 La clave de Google Maps de la app viaja dentro del paquete: usa una clave **distinta** de la de la web, limitada a la
-Maps JavaScript API. La vista web de la app no tiene el dominio de la web: en Android las páginas se sirven desde
-`https://0.0.0.1/` y en iOS desde `app://0.0.0.1/`, así que la restricción por sitio web de la clave de la web no
-sirve para la app.
+Maps JavaScript API. La vista web de la app no tiene el dominio de la web, así que la clave de la web no sirve para
+la app: Google la rechaza con `RefererNotAllowedMapError`. En la clave de la app, en **Restricciones de aplicación →
+Sitios web**, añade:
+
+| Plataforma | Origen de la vista web | Sitio que hay que permitir |
+|------------|------------------------|----------------------------|
+| Android    | `https://0.0.0.1`      | `https://0.0.0.1/*`        |
+| iOS        | `app://0.0.0.1`        | `__app_url__/0.0.0.1/*`    |
+
+En iOS, Google no admite el esquema `app://`: lo convierte en `http://__app_url__/0.0.0.1/...`, que es lo que hay
+que autorizar (poner `app://0.0.0.1/*` no funciona). Las restricciones «Aplicaciones Android» o «Aplicaciones iOS»
+no sirven aquí: son para los SDK nativos de Maps, no para la Maps JavaScript API.
 
 ### Compilar y ejecutar
 
