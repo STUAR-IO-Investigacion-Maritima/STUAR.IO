@@ -59,6 +59,8 @@ class ForecastChart extends HTMLElement {
         this.onHover = e => this.show(e.detail.index, e.detail.source === this);
 
         this.svg.addEventListener("pointermove", this.onPointerMove);
+        // En pantallas táctiles, un toque (sin arrastrar) también muestra la hora tocada.
+        this.svg.addEventListener("pointerdown", this.onPointerMove);
         this.svg.addEventListener("pointerleave", this.onPointerLeave);
         this.addEventListener("keydown", this.onKeyDown);
         this.addEventListener("blur", this.onBlur);

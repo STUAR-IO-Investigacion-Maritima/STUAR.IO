@@ -950,7 +950,8 @@ h1:focus, main:focus { outline: none; }
     font-size: 1.25rem;
     color: var(--green-900);
 }
-.forecast-page__charts { display: grid; gap: 1.25rem; }
+/* minmax(0, 1fr): sin él, la columna crece hasta el ancho mínimo de la gráfica y no se desplaza dentro de la tarjeta. */
+.forecast-page__charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .forecast-page__credit { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
 
 .forecast-chart {

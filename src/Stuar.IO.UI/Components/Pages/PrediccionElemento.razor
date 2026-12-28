@@ -53,7 +53,7 @@
         {
             <p class="forecast-page__range">
                 De @ForecastText.Hour(f.Hours[0].TimeUtc) a @ForecastText.Hour(f.Hours[^1].TimeUtc).
-                Pasa el puntero o usa las flechas del teclado sobre una gráfica para leer los valores de cada hora.
+                Toca una gráfica o pasa el puntero por ella (también con las flechas del teclado) para leer los valores de cada hora.
             </p>
 
             @foreach (var note in f.UnavailableGroups.Select(ForecastText.Unavailable))
