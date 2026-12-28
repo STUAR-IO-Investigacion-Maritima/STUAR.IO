@@ -12,7 +12,9 @@ namespace Stuar.IO.UI.Maps;
 /// <param name="WeatherStations">Estaciones meteorológicas de la costa y sus medidas.</param>
 /// <param name="Platforms">Plataformas (boyas) del Observatorio Costeiro.</param>
 /// <param name="ForecastPages">Cada batea y polígono lleva la dirección de su página de gráficas (Predicción).</param>
-public sealed record CoastMapLayers(bool HarvestStatus, bool WeatherStations, bool Platforms, bool ForecastPages)
+/// <param name="ProductionZones">Zonas de producción de moluscos delimitadas (por ahora, GAL-09/06 de Carril).</param>
+public sealed record CoastMapLayers(
+    bool HarvestStatus, bool WeatherStations, bool Platforms, bool ForecastPages, bool ProductionZones = false)
 {
     /// <summary>El estado y las medidas cambian a menudo: quien guarde los datos debe hacerlo poco tiempo.</summary>
     public bool ChangesOften => HarvestStatus || WeatherStations || Platforms;
@@ -87,7 +89,25 @@ public sealed class CoastMapDataSource(IStuarApiClient api, ILogger<CoastMapData
             }
         }
 
+        ProductionZoneAreasDto? zones = null;
+        if (layers.ProductionZones)
+        {
+            try
+            {
+                zones = await api.GetProductionZoneAreasAsync(cancellationToken);
+            }
+            catch (Exception ex) when (IsApiFailure(ex))
+            {
+                // Las bateas se muestran igualmente, sin las zonas.
+                logger.LogError(ex, "No se han podido obtener las zonas de producción de la API.");
+            }
+        }
+
         var data = CoastMapData.From(rafts, status, layers.ForecastPages);
+        if (zones is not null)
+        {
+            data = data.WithProductionZones(zones);
+        }
         if (layers.WeatherStations)
         {
             data = data.WithStations(stations);

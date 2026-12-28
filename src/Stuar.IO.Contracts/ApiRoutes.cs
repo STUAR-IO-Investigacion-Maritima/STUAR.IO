@@ -32,5 +32,6 @@ public static class ApiRoutes
     {
         public const string Group = $"{Base}/costa";
         public const string MusselRafts = $"{Group}/bateas";
+        public const string ProductionZoneAreas = $"{Group}/zonas-produccion";
     }
 }

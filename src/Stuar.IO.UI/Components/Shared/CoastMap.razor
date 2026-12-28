@@ -28,6 +28,14 @@
     <p class="coast-map__credit">
         Bateas y polígonos: <a href="@PescaDeGaliciaAttribution.ViewerUrl" target="_blank" rel="noopener">@PescaDeGaliciaAttribution.Name</a>
         – @PescaDeGaliciaAttribution.Organisation.
+        @if (ShowProductionZones)
+        {
+            <br />
+            <span>
+                Zona de producción: límites de la <a href="@ProductionZoneAreaAttribution.OrderUrl" target="_blank" rel="noopener">@ProductionZoneAreaAttribution.OrderName</a> (BOE);
+                costa <a href="@ProductionZoneAreaAttribution.CoastUrl" target="_blank" rel="noopener">@ProductionZoneAreaAttribution.CoastName</a>.
+            </span>
+        }
         @if (ShowHarvestStatus)
         {
             <br />
@@ -92,6 +100,9 @@
     /// </summary>
     [Parameter] public bool ShowForecast { get; set; }
 
+    /// <summary>Dibuja las zonas de producción de moluscos delimitadas (por ahora, GAL-09/06 de Carril).</summary>
+    [Parameter] public bool ShowProductionZones { get; set; }
+
     private string FeaturesQuery =>
         string.Join("&", new[]
         {
@@ -99,9 +110,10 @@
             ShowWeatherStations ? "estaciones=true" : null,
             ShowPlatforms ? "plataformas=true" : null,
             ShowForecast ? "prediccion=true" : null,
+            ShowProductionZones ? "zonas=true" : null,
         }.OfType<string>()) is { Length: > 0 } query ? $"{FeaturesUrl}?{query}" : FeaturesUrl;
 
-    private CoastMapLayers Layers => new(ShowHarvestStatus, ShowWeatherStations, ShowPlatforms, ShowForecast);
+    private CoastMapLayers Layers => new(ShowHarvestStatus, ShowWeatherStations, ShowPlatforms, ShowForecast, ShowProductionZones);
 
     private ElementReference host;
     private DotNetObjectReference<CoastMap>? bridge;

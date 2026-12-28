@@ -13,4 +13,10 @@
     <ProjectReference Include="..\Stuar.IO.Contracts\Stuar.IO.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Contornos de las zonas de producción (tools/zonas-produccion). -->
+    <EmbeddedResource Include="Coast\ProductionZones\*.json" />
+    <Content Remove="Coast\ProductionZones\*.json" />
+  </ItemGroup>
+
 </Project>

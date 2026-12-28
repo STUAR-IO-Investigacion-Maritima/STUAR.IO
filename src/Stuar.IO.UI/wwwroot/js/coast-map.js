@@ -30,6 +30,11 @@ const KIND_STYLES = {
     MusselRaftPolygon: {
         label: "Polígono de bateas", plural: "Polígonos de bateas", fill: "#34a86c", stroke: "#1f7a4d", area: true,
     },
+    // Zona de producción de moluscos (Orden APA/827/2025): color arena, distinto de los estados del INTECMAR.
+    ProductionZone: {
+        label: "Zona de producción de bivalvos", plural: "Zonas de producción de bivalvos", fill: "#c08a4d", stroke: "#8a5a22",
+        area: true, fillOpacity: .1, strokeWeight: 2, zIndex: 0,
+    },
     WeatherStation: {
         label: "Estación meteorológica", plural: "Estaciones meteorológicas", fill: "#1565c0", stroke: "#ffffff",
         staleFill: "#7b8a83", station: true, shape: "circle",
@@ -533,7 +538,7 @@ function legendControl(elements, statusInfo) {
         root.appendChild(source);
 
         let first = true;
-        for (const kind of ["WeatherStation", "Platform"]) {
+        for (const kind of ["ProductionZone", "WeatherStation", "Platform"]) {
             const count = counts.get(kind);
             if (!count) continue;
             const style = KIND_STYLES[kind];
@@ -541,9 +546,14 @@ function legendControl(elements, statusInfo) {
             if (first) row.className = "coast-map-legend__separated";
             first = false;
             const symbol = document.createElement("span");
-            symbol.className = style.shape === "diamond" ? "coast-map-legend__platform" : "coast-map-legend__station";
+            symbol.className = style.area ? "coast-map-legend__area"
+                : style.shape === "diamond" ? "coast-map-legend__platform" : "coast-map-legend__station";
+            if (style.area) {
+                symbol.style.background = style.fill;
+                symbol.style.borderColor = style.stroke;
+            }
             row.appendChild(symbol);
-            row.appendChild(document.createTextNode(`${style.plural} (${count})`));
+            row.appendChild(document.createTextNode(`${count === 1 ? style.label : style.plural} (${count})`));
             root.appendChild(row);
         }
         return root;
@@ -696,15 +706,18 @@ export async function create(element, options) {
     const baseOpacity = elements.status?.available ? .3 : .12;
     const polygons = elements.areas.map(area => {
         const style = STATUS_STYLES[area.status] ?? KIND_STYLES[area.kind] ?? DEFAULT_STYLE;
+        // Las zonas de producción, más grandes, quedan por debajo de los polígonos de bateas y con menos relleno.
+        // Cada zona trae varios anillos: el contorno y las islas, que quedan como huecos.
+        const opacity = style.fillOpacity ?? baseOpacity;
         const polygon = new google.maps.Polygon({
             map,
             paths: area.paths.map(path => path.map(([lat, lng]) => ({ lat, lng }))),
             strokeColor: style.stroke,
             strokeOpacity: .9,
-            strokeWeight: area.status === "Closed" || area.status === "PartiallyClosed" ? 2 : 1,
+            strokeWeight: style.strokeWeight ?? (area.status === "Closed" || area.status === "PartiallyClosed" ? 2 : 1),
             fillColor: style.fill,
-            fillOpacity: baseOpacity,
-            zIndex: 1,
+            fillOpacity: opacity,
+            zIndex: style.zIndex ?? 1,
         });
         listeners.push(
             polygon.addListener("click", e => {
@@ -712,10 +725,10 @@ export async function create(element, options) {
                 show(point ?? area, point?.latLng ?? e.latLng);
             }),
             polygon.addListener("mousemove", e => {
-                polygon.setOptions({ fillOpacity: baseOpacity + .15 });
+                polygon.setOptions({ fillOpacity: opacity + .15 });
                 map.setOptions({ draggableCursor: layer.hitTest(e.latLng) ? "pointer" : null });
             }),
-            polygon.addListener("mouseout", () => polygon.setOptions({ fillOpacity: baseOpacity })),
+            polygon.addListener("mouseout", () => polygon.setOptions({ fillOpacity: opacity })),
         );
         return polygon;
     });

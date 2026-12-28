@@ -20,6 +20,9 @@ public interface IStuarApiClient
     /// <summary>Bateas de cultivo de mejillón y polígonos de bateas de Galicia.</summary>
     Task<MusselRaftsDto> GetMusselRaftsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Zonas de producción de moluscos con su delimitación (por ahora, GAL-09/06).</summary>
+    Task<ProductionZoneAreasDto> GetProductionZoneAreasAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Estado (abierto o cerrado por biotoxinas) de cada polígono de bateas, según el INTECMAR.</summary>
     Task<MusselRaftPolygonStatusesDto> GetMusselRaftPolygonStatusesAsync(CancellationToken cancellationToken = default);
 

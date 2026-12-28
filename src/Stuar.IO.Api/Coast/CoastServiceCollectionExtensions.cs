@@ -26,6 +26,7 @@ internal static class CoastServiceCollectionExtensions
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = false });
 
         services.AddScoped<IMusselRaftService, MusselRaftService>();
+        services.AddSingleton<ProductionZones.IProductionZoneAreaService, ProductionZones.ProductionZoneAreaService>();
 
         services.AddOptions<IntecmarOptions>()
             .BindConfiguration(IntecmarOptions.SectionName)

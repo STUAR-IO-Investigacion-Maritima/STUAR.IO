@@ -14,8 +14,10 @@ Stuar.IO.App.slnx           App móvil y las bibliotecas que usa
 │   ├── Stuar.IO.UI          Interfaz compartida: páginas, componentes, estilos, fuentes y scripts
 │   ├── Stuar.IO.Web         Web Blazor (render en servidor, interactividad Server)
 │   └── Stuar.IO.App         App .NET MAUI Blazor Hybrid para Android e iOS
-└── tests/
-    └── Stuar.IO.Api.Tests   Tests de integración de la API (xUnit + WebApplicationFactory)
+├── tests/
+│   └── Stuar.IO.Api.Tests   Tests de integración de la API (xUnit + WebApplicationFactory)
+└── tools/
+    └── zonas-produccion     Script que genera el contorno de las zonas de producción de moluscos
 ```
 
 Dependencias: `Web → UI → Client → Contracts`, `App → UI` y `Api → Contracts`. Ni la web ni la app referencian la
@@ -47,6 +49,7 @@ En desarrollo la API expone el documento OpenAPI en `/openapi/v1.json` y un heal
 | GET    | `/api/v1/observacion/plataformas` | Últimas medidas de las plataformas del Observatorio Costeiro |
 | GET    | `/api/v1/observacion/estaciones`  | Últimas medidas de las estaciones de MeteoGalicia junto a las rías |
 | GET    | `/api/v1/costa/bateas`            | Bateas de cultivo de mejillón y polígonos de bateas (Pesca de Galicia) |
+| GET    | `/api/v1/costa/zonas-produccion`  | Contorno de las zonas de producción de moluscos delimitadas (por ahora, GAL-09/06) |
 | GET    | `/api/v1/observacion/poligonos-bateas` | Estado (abierto/cerrado por biotoxinas) de cada polígono de bateas (INTECMAR) |
 | GET    | `/api/v1/prediccion/punto?lat=&lon=` | Predicción horaria de MeteoSIX en un punto: atmósfera, oleaje y agua |
 | GET    | `/health`             | Estado del servicio          |
@@ -175,6 +178,22 @@ biotoxinas marinas: abierto (verde), cerrado (rojo), parcialmente cerrado (ámba
   aviso. Revisa entonces las reglas.
 - **Lo que no se interpreta:** los códigos de situación (B1, C3, D, CC…) se muestran tal cual, porque su definición
   (Orde do 14 de novembro de 1995) no está publicada en un formato verificable.
+
+## Fuente de datos: zonas de producción (BOE + OpenStreetMap)
+
+La zona GAL-09/06 (ensenadas de Rianxo y Vilagarcía y estuario del río Ulla, que incluye Carril) se dibuja en los
+dos mapas, por debajo de los polígonos de bateas, con las islas como huecos.
+
+- **Límites por mar:** la línea punta Chazo – punta Campelo – punta Sinas de la
+  [Orden APA/827/2025](https://www.boe.es/buscar/act.php?id=BOE-A-2025-15979), con las coordenadas ETRS89 UTM 29N
+  de la orden.
+- **Límite por tierra:** la línea de costa de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL, hay
+  que citarla), que remonta el Ulla hasta donde OpenStreetMap deja de marcarla como costa (Catoira).
+- **Generación:** `python3 tools/zonas-produccion/build_gal_09_06.py` descarga la costa por Overpass, la cierra
+  con la línea de la orden, la simplifica (10 m) y escribe `src/Stuar.IO.Api/Coast/ProductionZones/gal-09-06.json`,
+  que la API lleva como recurso incrustado. No se ejecuta en la compilación: solo hace falta volver a lanzarlo si
+  cambia la orden o se quiere actualizar la costa.
+- El contorno es orientativo, y así se indica en la ficha de la zona y en el aviso legal.
 
 ## Fuente de datos: MeteoSIX (predicción)
 

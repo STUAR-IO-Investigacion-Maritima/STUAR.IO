@@ -57,6 +57,24 @@ public sealed record CoastMapData(
             g.Select(m => new[] { m.Title, MeasurementText.Value(m) }).ToList()))
         .ToList();
 
+    /// <summary>
+    /// Añade las zonas de producción de moluscos. Van antes que los polígonos de bateas para quedar por debajo de ellos.
+    /// </summary>
+    public CoastMapData WithProductionZones(ProductionZoneAreasDto zones) => this with
+    {
+        Areas = [.. zones.Zones.Select(ProductionZoneArea), .. Areas],
+    };
+
+    private static CoastMapArea ProductionZoneArea(ProductionZoneAreaDto zone) => new(
+        "ProductionZone",
+        zone.Name,
+        zone.Rings.Select(r => r.Select(p => new[] { p.Latitude, p.Longitude }).ToList()).ToList(),
+        [$"Zona {zone.Code} · {zone.Species}", zone.Limits, ProductionZoneAreaAttribution.Disclaimer],
+        null)
+    {
+        Credit = $"Límites: {ProductionZoneAreaAttribution.OrderName} (BOE). Costa: {ProductionZoneAreaAttribution.CoastName}.",
+    };
+
     /// <summary>Añade las estaciones meteorológicas (o marca que no están disponibles si es <c>null</c>).</summary>
     public CoastMapData WithStations(IReadOnlyList<WeatherStationDto>? stations) => this with
     {
@@ -201,4 +219,7 @@ public sealed record CoastMapArea(
 {
     /// <summary>Página de gráficas de predicción del polígono (solo en Predicción).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Page { get; init; }
+
+    /// <summary>Cita de la fuente en la ficha (zonas de producción).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Credit { get; init; }
 }

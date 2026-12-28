@@ -35,6 +35,10 @@ internal sealed class StuarApiClient(HttpClient http) : IStuarApiClient
         await http.GetFromJsonAsync<MusselRaftsDto>(ApiRoutes.Coast.MusselRafts, StuarJson.Options, cancellationToken)
         ?? throw new HttpRequestException("La API no ha devuelto datos de bateas.");
 
+    public async Task<ProductionZoneAreasDto> GetProductionZoneAreasAsync(CancellationToken cancellationToken = default) =>
+        await http.GetFromJsonAsync<ProductionZoneAreasDto>(ApiRoutes.Coast.ProductionZoneAreas, StuarJson.Options, cancellationToken)
+        ?? throw new HttpRequestException("La API no ha devuelto las zonas de producción.");
+
     public async Task<MusselRaftPolygonStatusesDto> GetMusselRaftPolygonStatusesAsync(CancellationToken cancellationToken = default) =>
         await http.GetFromJsonAsync<MusselRaftPolygonStatusesDto>(ApiRoutes.Observation.MusselRaftPolygonStatus, StuarJson.Options, cancellationToken)
         ?? throw new HttpRequestException("La API no ha devuelto el estado de los polígonos.");

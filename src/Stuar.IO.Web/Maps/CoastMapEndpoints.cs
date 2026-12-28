@@ -20,11 +20,12 @@ internal static class CoastMapEndpoints
     /// <param name="estaciones">Si es <c>true</c>, incluye las estaciones meteorológicas de la costa y sus medidas.</param>
     /// <param name="plataformas">Si es <c>true</c>, incluye las plataformas (boyas) del Observatorio Costeiro.</param>
     /// <param name="prediccion">Si es <c>true</c>, cada batea y polígono lleva la dirección de su página de gráficas.</param>
+    /// <param name="zonas">Si es <c>true</c>, incluye las zonas de producción de moluscos delimitadas.</param>
     private static async Task<IResult> GetFeaturesAsync(
         CoastMapDataSource source, HttpContext context, bool estado = false, bool estaciones = false,
-        bool plataformas = false, bool prediccion = false, CancellationToken cancellationToken = default)
+        bool plataformas = false, bool prediccion = false, bool zonas = false, CancellationToken cancellationToken = default)
     {
-        var layers = new CoastMapLayers(estado, estaciones, plataformas, prediccion);
+        var layers = new CoastMapLayers(estado, estaciones, plataformas, prediccion, zonas);
         var data = await source.GetFeaturesAsync(layers, cancellationToken);
         if (data is null)
         {

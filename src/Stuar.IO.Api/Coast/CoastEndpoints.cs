@@ -15,6 +15,10 @@ internal static class CoastEndpoints
             .WithName("GetMusselRafts")
             .WithSummary("Bateas de cultivo de mejillón y polígonos de bateas de Galicia (fuente: Pesca de Galicia, Consellería do Mar).");
 
+        group.MapGet("/zonas-produccion", (ProductionZones.IProductionZoneAreaService service) => TypedResults.Ok(service.GetZones()))
+            .WithName("GetProductionZoneAreas")
+            .WithSummary("Zonas de producción de moluscos delimitadas según la Orden APA/827/2025 (costa de OpenStreetMap).");
+
         app.MapGet(ApiRoutes.Observation.MusselRaftPolygonStatus, GetPolygonStatusesAsync)
             .WithTags("Observación")
             .WithName("GetMusselRaftPolygonStatus")
