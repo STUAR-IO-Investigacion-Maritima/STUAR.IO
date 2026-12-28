@@ -8,7 +8,7 @@
     <figure class="forecast-chart">
         <figcaption class="forecast-chart__caption">
             <span class="forecast-chart__title">@Title</span>
-            <span class="forecast-chart__unit">@Unit@(Directions is null ? "" : " · las flechas indican hacia dónde va")</span>
+            <span class="forecast-chart__unit">@Unit@(HasDirections ? " · las flechas indican hacia dónde va" : "")</span>
             @if (Series.Count > 1)
             {
                 <span class="forecast-chart__legend">
@@ -68,7 +68,7 @@
                             }
                         </g>
 
-                        @if (Directions is not null)
+                        @if (HasDirections)
                         {
                             @foreach (var (x, degrees) in Arrows)
                             {
@@ -102,6 +102,9 @@
     /// <summary>Dirección de procedencia por hora (viento, oleaje), dibujada como flechas cada 3 horas.</summary>
     [Parameter] public IReadOnlyList<double?>? Directions { get; set; }
 
+    /// <summary>Sin ninguna dirección (p. ej. MeteoSIX no la da), no se reserva la fila de flechas ni se explica.</summary>
+    private bool HasDirections => Directions?.Any(d => d is not null) == true;
+
     /// <summary>Límites fijos del eje Y (p. ej. 0–100 para porcentajes).</summary>
     [Parameter] public double? Min { get; set; }
 
@@ -114,7 +117,7 @@
 
     // Mismo margen en todas las gráficas, para que las horas queden alineadas de una a otra.
     private const double Right = 20;
-    private double Top => Directions is null ? 12 : 40;
+    private double Top => HasDirections ? 40 : 12;
     private double Height => Top + PlotHeight + Bottom;
     private double PlotTop => Top;
     private double PlotBottom => Top + PlotHeight;
@@ -221,7 +224,7 @@
     {
         get
         {
-            if (Directions is null)
+            if (!HasDirections || Directions is null)
             {
                 yield break;
             }
