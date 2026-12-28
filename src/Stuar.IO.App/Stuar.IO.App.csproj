@@ -31,6 +31,9 @@
         <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1F7A4D" BaseSize="128,128" />
         <!-- Configuración: appsettings.json (en el repositorio) y appsettings.local.json (claves, fuera del repositorio). -->
         <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+        <!-- El SDK de Razor toma todos los .json como contenido: estos ya van como MauiAsset o no van en la app. -->
+        <Content Remove="Resources\**;appsettings.local.example.json" />
+        <None Include="appsettings.local.example.json" />
     </ItemGroup>
 
     <ItemGroup>

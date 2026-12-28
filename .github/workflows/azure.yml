@@ -46,19 +46,27 @@ jobs:
   deploy:
     name: Publicar en Azure
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    # Las variables AZURE_* pueden estar en el entorno «production», que solo se ve dentro del trabajo:
+    # por eso se comprueban en los pasos y no aquí.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Sin configuración de Azure
+        if: vars.AZURE_CLIENT_ID == ''
+        run: echo "::notice::Faltan las variables AZURE_*; no se publica en Azure."
+
+      - if: vars.AZURE_CLIENT_ID != ''
+        uses: actions/download-artifact@v4
         with:
           name: stuario
           path: out
 
-      - uses: azure/login@v2
+      - if: vars.AZURE_CLIENT_ID != ''
+        uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -66,12 +74,14 @@ jobs:
 
       # La API primero: la web nueva puede depender de rutas nuevas de la API.
       - name: API
+        if: vars.AZURE_CLIENT_ID != ''
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_API_APP }}
           package: out/api
 
       - name: Web
+        if: vars.AZURE_CLIENT_ID != ''
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEB_APP }}
