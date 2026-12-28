@@ -19,4 +19,16 @@ internal sealed class MeteoGaliciaClient(HttpClient http)
         return (await http.GetFromJsonAsync<MgLatestList>($"ultimos10minEstacionsMeteo.action?idEst={ids}", cancellationToken))
             ?.ListUltimos10min ?? [];
     }
+
+    /// <summary>Ruta relativa de las últimas medidas 10-minutales de las estaciones indicadas.</summary>
+    public static string LatestPath(IEnumerable<int> stationIds) =>
+        $"ultimos10minEstacionsMeteo.action?idEst={string.Join(',', stationIds)}";
+
+    /// <summary>Ruta relativa de los datos horarios de las últimas <paramref name="hours"/> horas.</summary>
+    public static string HourlyPath(IEnumerable<int> stationIds, int hours) =>
+        $"ultimosHorariosEstacions.action?idEst={string.Join(',', stationIds)}&numHoras={hours}";
+
+    /// <summary>Respuesta original, sin interpretar, de una ruta del servicio (para el histórico).</summary>
+    public Task<string> GetJsonAsync(string path, CancellationToken cancellationToken) =>
+        http.GetStringAsync(path, cancellationToken);
 }

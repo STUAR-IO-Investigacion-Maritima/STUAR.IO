@@ -179,6 +179,29 @@ biotoxinas marinas: abierto (verde), cerrado (rojo), parcialmente cerrado (ámba
 - **Lo que no se interpreta:** los códigos de situación (B1, C3, D, CC…) se muestran tal cual, porque su definición
   (Orde do 14 de novembro de 1995) no está publicada en un formato verificable.
 
+## Histórico de datos
+
+La API guarda copias periódicas de las fuentes para poder estudiarlas más adelante (p. ej. si hay relación entre la
+meteorología y los cierres del INTECMAR). Se guarda la **respuesta original** de cada fuente, sin interpretar, en
+ficheros JSON por líneas (`.jsonl`), uno por día (UTC):
+
+| Ruta | Qué contiene | Cuándo |
+|------|--------------|--------|
+| `intecmar/estado-zonas/AAAA/MM/AAAA-MM-DD.jsonl` | Estado de **todas** las zonas de producción (bateas, marisqueo, etc.), con el tipo de toxina | La primera consulta de cada día y cada vez que cambia (se consulta cada 30 min) |
+| `meteogalicia/10min/AAAA/MM/AAAA-MM-DD.jsonl` | Últimas medidas 10-minutales de las estaciones junto a las rías (viento medio, rachas, dirección, temperatura, humedad, lluvia, radiación…) | Cada vez que cambian (se consulta cada 5 min) |
+| `meteogalicia/horarios/AAAA/MM/AAAA-MM-DD.jsonl` | Datos horarios de las últimas 48 h, para rellenar huecos (MeteoGalicia no incluye ahí la velocidad media del viento) | Una vez al día, a partir de las 02:00 UTC |
+
+Cada línea es `{"capturedUtc": "...", "source": "<URL consultada>", "sha256": "...", "data": <respuesta original>}`.
+
+- **En Azure** se guarda en la cuenta de almacenamiento `<prefijo><sufijo>hist`, contenedor `historico`. La API
+  escribe con su identidad administrada; no hay claves de acceso ni acceso público, y lo borrado se puede recuperar
+  durante 30 días. Para leerlo, pon tu id. de Entra ID en `archiveReaderObjectId`
+  (`az ad signed-in-user show --query id -o tsv`) y descárgalo, por ejemplo:
+  `az storage blob download-batch --account-name <cuenta> -s historico -d ./historico --auth-mode login`.
+- **En local** está desactivado. Para probarlo, arranca la API con `Archive__Enabled=true`: escribe en
+  `src/Stuar.IO.Api/App_Data/historico` (excluido de git).
+- La configuración está en la sección `Archive` de `appsettings.json` (intervalos, horas del resumen horario, etc.).
+
 ## Fuente de datos: zonas de producción (BOE + OpenStreetMap)
 
 La zona GAL-09/06 (ensenadas de Rianxo y Vilagarcía y estuario del río Ulla, que incluye Carril) se dibuja en los

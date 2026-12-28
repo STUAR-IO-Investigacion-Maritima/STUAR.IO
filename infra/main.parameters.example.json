@@ -28,6 +28,9 @@
     },
     "legalRegistryData": {
       "value": ""
+    },
+    "archiveReaderObjectId": {
+      "value": ""
     }
   }
 }

@@ -11,4 +11,11 @@ internal sealed class IntecmarClient(HttpClient http)
     public async Task<IcEstadoZonasBiotoxinas> GetFloatingFarmZonesAsync(CancellationToken cancellationToken) =>
         await http.GetFromJsonAsync<IcEstadoZonasBiotoxinas>($"EstadoZonasBiotoxinas?Tipo={FloatingFarmsType}", cancellationToken)
         ?? throw new HttpRequestException("El INTECMAR no ha devuelto el estado de las zonas.");
+
+    /// <summary>Ruta del estado de todas las zonas de producción (todos los grupos de especies), para el histórico.</summary>
+    public const string AllZonesPath = "EstadoZonasBiotoxinas";
+
+    /// <summary>Respuesta original, sin interpretar, del estado de todas las zonas de producción.</summary>
+    public Task<string> GetAllZonesJsonAsync(CancellationToken cancellationToken) =>
+        http.GetStringAsync(AllZonesPath, cancellationToken);
 }

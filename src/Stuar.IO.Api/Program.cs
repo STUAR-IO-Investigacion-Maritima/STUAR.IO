@@ -1,3 +1,4 @@
+using Stuar.IO.Api.Archive;
 using Stuar.IO.Api.Coast;
 using Stuar.IO.Api.Forecast;
 using Stuar.IO.Api.Observation;
@@ -15,6 +16,7 @@ builder.Services.AddSingleton<IRiaRepository, InMemoryRiaRepository>();
 builder.Services.AddObservation();
 builder.Services.AddCoast();
 builder.Services.AddForecast();
+builder.Services.AddArchive(builder.Configuration);
 
 var app = builder.Build();
 

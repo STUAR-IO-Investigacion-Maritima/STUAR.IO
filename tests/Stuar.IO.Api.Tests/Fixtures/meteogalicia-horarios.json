@@ -1,0 +1,15 @@
+{
+  "listHorarios": [
+    {
+      "estacion": "Camariñas", "idEstacion": 10800,
+      "listaInstantes": [
+        {
+          "instanteLecturaUTC": "2026-12-28 01:00:00",
+          "listaMedidas": [
+            { "codigoParametro": "PP_SUM_1.5m", "lnCodigoValidacion": 1, "nomeParametro": "Chuvia", "unidade": "L/m2", "valor": 0.4 }
+          ]
+        }
+      ]
+    }
+  ]
+}

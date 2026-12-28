@@ -11,6 +11,9 @@ namespace Stuar.IO.Api.Observation.MeteoGalicia;
 public interface ICoastalStationService
 {
     Task<IReadOnlyList<WeatherStationDto>> GetCoastalStationsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Identificadores de las estaciones situadas junto a las rías, ordenados.</summary>
+    Task<IReadOnlyList<int>> GetCoastalStationIdsAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>Estaciones de MeteoGalicia situadas junto a las rías, con sus últimas medidas 10-minutales.</summary>
@@ -60,6 +63,9 @@ internal sealed class CoastalStationService(
             .ThenBy(s => s.DistanceToRiaKm)
             .ToList();
     }
+
+    public async Task<IReadOnlyList<int>> GetCoastalStationIdsAsync(CancellationToken cancellationToken) =>
+        [.. (await GetCoastalCatalogueAsync(cancellationToken)).Select(c => c.Station.IdEstacion).Order()];
 
     private async Task<List<(MgStation Station, RiaDto Ria, double DistanceKm)>> GetCoastalCatalogueAsync(CancellationToken cancellationToken) =>
         await cache.GetOrCreateAsync(StationsKey, async entry =>

@@ -491,3 +491,6 @@ infra/*.local.json
 
 # Claves y datos del titular de la app (ver src/Stuar.IO.App/appsettings.local.example.json)
 src/Stuar.IO.App/Resources/Raw/appsettings.local.json
+
+# Histórico local de la API (Archive:LocalPath)
+App_Data/
