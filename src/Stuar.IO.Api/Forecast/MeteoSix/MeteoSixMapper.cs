@@ -98,7 +98,9 @@ internal static class MeteoSixMapper
             "cloud_area_fraction" => hour with { CloudCover = number },
             "air_pressure_at_sea_level" => hour with { Pressure = number },
             "significative_wave_height" => hour with { WaveHeight = number },
-            "mean_wave_direction" => hour with { WaveDirection = number },
+            // Declara grados, pero el modelo WW3 devuelve valores entre -1 y 0 cuyo significado no está documentado:
+            // mejor sin dirección que con una equivocada.
+            "mean_wave_direction" => hour with { WaveDirection = number is >= 0 and <= 360 ? number : null },
             "relative_peak_period" => hour with { WavePeriod = number },
             "sea_water_temperature" => hour with { SeaTemperature = number },
             "sea_water_salinity" => hour with { Salinity = number },

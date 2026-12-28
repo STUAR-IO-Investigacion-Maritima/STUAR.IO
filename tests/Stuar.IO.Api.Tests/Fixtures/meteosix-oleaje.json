@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-8.83, 42.29] },
+      "properties": {
+        "days": [
+          {
+            "timePeriod": { "begin": { "timeInstant": "2026-12-27T00:00:00+01" }, "end": { "timeInstant": "2026-12-27T23:59:59+01" } },
+            "variables": [
+              {
+                "name": "significative_wave_height", "model": "USWAN", "grid": "galicia", "units": "m",
+                "values": [
+                  { "timeInstant": "2026-12-27T12:00:00+01", "value": 0.95 },
+                  { "timeInstant": "2026-12-27T13:00:00+01", "value": 0.91 }
+                ]
+              },
+              {
+                "name": "mean_wave_direction", "model": "WW3", "grid": "galicia", "units": "deg",
+                "values": [
+                  { "timeInstant": "2026-12-27T12:00:00+01", "value": -0.51 },
+                  { "timeInstant": "2026-12-27T13:00:00+01", "value": 301.5 }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

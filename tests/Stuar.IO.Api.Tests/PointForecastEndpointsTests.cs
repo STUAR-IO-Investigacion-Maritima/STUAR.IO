@@ -76,6 +76,19 @@ public sealed class PointForecastEndpointsTests(WebApplicationFactory<Program> f
     }
 
     [Fact]
+    public async Task GetPointForecast_DropsWaveDirectionsOutsideDegreeRange()
+    {
+        // MeteoSIX (WW3) devuelve a veces direcciones como -0.51 aunque declara grados: no se muestran.
+        var (app, _) = CreateApp(fixtures: new(Normal) { ["significative_wave_height"] = "meteosix-oleaje.json" });
+
+        var forecast = await CreateClient(app).GetPointForecastAsync(42.2913, -8.8318);
+
+        Assert.Equal(0.95, forecast.Hours[0].WaveHeight);
+        Assert.Null(forecast.Hours[0].WaveDirection);
+        Assert.Equal(301.5, forecast.Hours[1].WaveDirection);
+    }
+
+    [Fact]
     public async Task GetPointForecast_MergesGroupsIntoUpcomingHours()
     {
         var (app, _) = CreateApp();
