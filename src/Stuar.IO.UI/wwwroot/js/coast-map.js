@@ -663,6 +663,10 @@ export async function create(element, options) {
         return forecastCache.get(url);
     };
 
+    // La ficha crece cuando llega la predicción o cambia el plazo; Google solo la encaja en el mapa al abrirla, así que
+    // se vuelve a abrir (sin mover el foco) para que desplace el mapa y no quede cortada ni bajo el selector de plazos.
+    const refit = () => info.open({ map, shouldFocus: false });
+
     const show = (element, position) => {
         const content = infoContent(element);
         openForecast = null;
@@ -679,6 +683,7 @@ export async function create(element, options) {
                 current.data = data;
                 if (openForecast === current) {
                     renderForecast(container, data, horizon, current.page);
+                    refit();
                 }
             });
         }
@@ -692,6 +697,7 @@ export async function create(element, options) {
             horizon = selected;
             if (openForecast?.data) {
                 renderForecast(openForecast.container, openForecast.data, horizon, openForecast.page);
+                refit();
             }
         }));
         listeners.push(info.addListener("closeclick", () => { openForecast = null; }));
